@@ -872,3 +872,45 @@ header {
   background: #B58A2A !important;
   color: white !important;
 }
+/* ===== SOFT NAVY BLUE UPDATE ===== */
+
+.sidebar {
+  background: linear-gradient(
+    180deg,
+    #244765,
+    #183650
+  ) !important;
+}
+
+header {
+  background: linear-gradient(
+    120deg,
+    #244765,
+    #376487
+  ) !important;
+}
+
+.stats-grid .stat-card strong {
+  color: #244765 !important;
+}
+/* ===== SOFT NAVY BLUE UPDATE ===== */
+
+.sidebar {
+  background: linear-gradient(
+    180deg,
+    #244765,
+    #183650
+  ) !important;
+}
+
+header {
+  background: linear-gradient(
+    120deg,
+    #244765,
+    #376487
+  ) !important;
+}
+
+.stats-grid .stat-card strong {
+  color: #244765 !important;
+}
