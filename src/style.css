@@ -409,3 +409,304 @@
     padding: 12px;
   }
 }
+/* ===== PREMIUM EMPLOYEE PERFORMANCE TABLE ===== */
+
+.content-card table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.content-card table thead th {
+  background: #102f52;
+  color: #ffffff;
+  padding: 16px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.content-card table tbody td {
+  padding: 16px 14px;
+  font-size: 13px;
+  color: #334155;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.content-card table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.content-card table tbody tr:hover {
+  background: #eff6ff;
+}
+
+.content-card table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.content-card table tbody td strong {
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .content-card table {
+    min-width: 850px;
+  }
+
+  .content-card .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+/* ===== PREMIUM DASHBOARD SUMMARY CARDS ===== */
+
+.stats-grid .stat-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #ffffff, #f8fbff);
+  border: 1px solid #e1eaf5;
+  border-radius: 18px;
+  padding: 24px 20px;
+  box-shadow: 0 6px 22px rgba(16, 47, 82, 0.06);
+  transition: all 0.25s ease;
+}
+
+.stats-grid .stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(16, 47, 82, 0.12);
+}
+
+.stats-grid .stat-card .stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #e0efff, #f0f7ff);
+  color: #15558a;
+}
+
+.stats-grid .stat-card strong {
+  font-size: 23px;
+  color: #102f52;
+  letter-spacing: -0.5px;
+}
+
+.stats-grid .stat-card p {
+  font-size: 12px;
+  color: #718197;
+  font-weight: 600;
+}
+
+@media (max-width: 500px) {
+  .stats-grid .stat-card {
+    padding: 14px 11px;
+  }
+
+  .stats-grid .stat-card strong {
+    font-size: 16px;
+  }
+}
+/* ===== PREMIUM DASHBOARD HEADER ===== */
+
+header {
+  background: linear-gradient(120deg, #102f52, #1e5b89);
+  color: #ffffff;
+  padding: 25px 28px;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(16, 47, 82, 0.14);
+  margin-bottom: 28px;
+}
+
+header h1 {
+  color: #ffffff;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+header .eyebrow {
+  color: #c4ddf5;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+header .muted {
+  color: #d7e7f6;
+}
+
+header .primary {
+  background: #ffffff;
+  color: #15558a;
+  border-radius: 10px;
+  padding: 12px 20px;
+}
+
+header .primary:hover {
+  background: #eaf3fb;
+}
+
+@media (max-width: 700px) {
+  header {
+    padding: 20px 16px;
+    border-radius: 14px;
+  }
+
+  header h1 {
+    font-size: 22px;
+  }
+}
+/* ===== PREMIUM SIDEBAR DESIGN ===== */
+
+.sidebar {
+  background: linear-gradient(180deg, #102f52 0%, #071d35 100%);
+  box-shadow: 5px 0 25px rgba(15, 35, 60, 0.12);
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+
+.brand {
+  padding-bottom: 30px;
+}
+
+.brand b {
+  font-size: 16px;
+  letter-spacing: 0.2px;
+}
+
+.nav-menu {
+  gap: 10px;
+}
+
+.nav-menu button {
+  border: 1px solid transparent;
+  border-radius: 11px;
+  transition: all 0.2s ease;
+}
+
+.nav-menu button:hover {
+  background: rgba(255,255,255,0.12);
+  transform: translateX(3px);
+}
+
+.nav-menu button.active {
+  background: linear-gradient(90deg, #2563eb, #15558a);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(0,0,0,0.15);
+}
+
+.logout {
+  transition: all 0.2s ease;
+}
+
+.logout:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: #ffffff;
+}
+
+@media(max-width:700px) {
+  .sidebar {
+    box-shadow: 0 4px 15px rgba(15,35,60,0.15);
+  }
+
+  .nav-menu button:hover {
+    transform: none;
+  }
+}
+/* ===== PREMIUM CHARTS & REPORT PANELS ===== */
+
+.chart-card {
+  border: 1px solid #dce7f3;
+  border-radius: 18px;
+  padding: 24px;
+  background: linear-gradient(145deg, #ffffff, #f8fbff);
+  box-shadow: 0 6px 22px rgba(16, 47, 82, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chart-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(16, 47, 82, 0.10);
+}
+
+.chart-card h3 {
+  color: #102f52;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.reports-card,
+.employee-reports-card {
+  border: 1px solid #dce7f3;
+  border-radius: 18px;
+  box-shadow: 0 6px 22px rgba(16, 47, 82, 0.06);
+}
+
+.reports-card h3,
+.employee-reports-card h3 {
+  border-bottom: 1px solid #edf1f5;
+  padding-bottom: 14px;
+}
+
+@media (max-width: 600px) {
+  .chart-card {
+    padding: 15px;
+  }
+}
+/* ===== SANVI MOBILE RESPONSIVE DESIGN ===== */
+
+@media (max-width: 700px) {
+  .app-shell {
+    overflow-x: hidden;
+  }
+
+  .main,
+  .main-content {
+    width: 100%;
+    margin-left: 0;
+    padding: 14px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .content-card,
+  .reports-card,
+  .employee-reports-card {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .customer-actions,
+  .action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .customer-actions button,
+  .action-row button {
+    width: 100%;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 750px;
+  }
+}
