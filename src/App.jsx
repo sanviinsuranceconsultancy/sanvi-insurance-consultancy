@@ -1046,7 +1046,7 @@ const filteredCustomers = customers.filter(customer =>
 )}
 
 {role === 'owner' && (
-  <div className="content-card">
+  <div className="content-card reports-card">
     <h3>Premium & Commission Report</h3>
 <button
   className="primary"
@@ -1373,6 +1373,9 @@ const filteredCustomers = customers.filter(customer =>
 
 </div>
 <div className="content-card">
+  <div className="content-card employee-reports-card">
+    
+  </div>
   <h3>Recent Customers</h3>
               {customers.slice(0, 5).map(customer => (
                 <div className="list-row" key={customer.id}>

@@ -318,3 +318,94 @@
   border-radius: 20px;
   transition: width 0.5s ease;
 }
+/* PROFESSIONAL REPORTS DESIGN */
+.reports-card {
+  background: #ffffff;
+  border: 1px solid #e5eaf2;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+}
+
+.reports-card h3 {
+  color: #172554;
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.reports-card .form-grid {
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.reports-card .stats-grid {
+  margin: 22px 0;
+}
+
+.reports-card .action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.reports-card button {
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .reports-card {
+    padding: 15px;
+  }
+
+  .reports-card .action-row button {
+    width: 100%;
+  }
+}
+/* EMPLOYEE DETAILED REPORT DESIGN */
+.employee-reports-card {
+  background: #ffffff;
+  border: 1px solid #e5eaf2;
+  border-radius: 16px;
+  padding: 24px;
+  margin-top: 24px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+}
+
+.employee-reports-card h3 {
+  color: #172554;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.employee-reports-card h4 {
+  color: #1e40af;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 20px 0 14px;
+}
+
+.employee-reports-card .stats-grid {
+  margin: 16px 0 24px;
+}
+
+.employee-reports-card .content-card {
+  border: 1px solid #e5eaf2;
+  border-radius: 12px;
+  padding: 18px;
+  margin: 16px 0;
+  background: #f8fafc;
+}
+
+@media (max-width: 600px) {
+  .employee-reports-card {
+    padding: 14px;
+  }
+
+  .employee-reports-card .content-card {
+    padding: 12px;
+  }
+}
