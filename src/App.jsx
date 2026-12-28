@@ -1,0 +1,1721 @@
+
+import { useEffect, useMemo, useState } from 'react'
+
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut
+} from 'firebase/auth'
+
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  updateDoc,
+  where
+} from 'firebase/firestore'
+
+import { auth, db } from './firebase'
+import * as XLSX from 'xlsx'
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
+import {
+  ShieldCheck,
+  LayoutDashboard,
+  Users,
+  FileText,
+  LogOut,
+  Plus,
+  Search,
+  Pencil,
+  Trash2,
+  IndianRupee,
+  CheckCircle,
+  AlertTriangle
+} from 'lucide-react'
+
+const emptyCustomer = {
+  name: '',
+  mobile: '',
+  email: '',
+  address: ''
+}
+
+const emptyPolicy = {
+  customerName: '',
+  policyNumber: '',
+  company: '',
+  type: '',
+  premium: '',
+  commission: '',
+  startDate: '',
+  endDate: ''
+}
+
+const emptyEmployee = {
+  name: '',
+  mobile: '',
+  email: '',
+  password: ''
+}
+
+export default function App() {
+  const downloadExcelReport = () => {
+  const data = reportPolicies.map(policy => ({
+    Customer: policy.customerName,
+    PolicyNumber: policy.policyNumber,
+    Company: policy.company,
+    Premium: Number(policy.premium || 0),
+    Commission: Number(policy.commission || 0),
+    StartDate: policy.startDate || ''
+  }))
+
+  const worksheet = XLSX.utils.json_to_sheet(data)
+  const workbook = XLSX.utils.book_new()
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    'Premium Report'
+  )
+
+  XLSX.writeFile(workbook, 'Sanvi_Premium_Report.xlsx')
+}
+ const downloadPDFReport = () => {
+  const pdf = new jsPDF()
+
+  pdf.text('Sanvi Insurance Consultancy', 14, 15)
+  pdf.text('Premium & Commission Report', 14, 25)
+
+  autoTable(pdf, {
+    startY: 35,
+    head: [[
+      'Customer',
+      'Policy No',
+      'Company',
+      'Premium',
+      'Commission'
+    ]],
+    body: reportPolicies.map(policy => [
+      policy.customerName || '',
+      policy.policyNumber || '',
+      policy.company || '',
+      Number(policy.premium || 0),
+      Number(policy.commission || 0)
+    ])
+  })
+
+  pdf.save('Sanvi_Premium_Report.pdf')
+}
+const [user, setUser] = useState(null)
+  const [role, setRole] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+const [backupMessage, setBackupMessage] = useState('')
+const [backupFiles, setBackupFiles] = useState([])
+const [restoreMessage, setRestoreMessage] = useState('')
+const [selectedBackup, setSelectedBackup] = useState('')
+const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+
+  const [activeView, setActiveView] = useState('dashboard')
+
+  const [customers, setCustomers] = useState([])
+  const [policies, setPolicies] = useState([])
+  const [employees, setEmployees] = useState([])
+
+  const [customerForm, setCustomerForm] = useState(emptyCustomer)
+  const [policyForm, setPolicyForm] = useState(emptyPolicy)
+  const [employeeForm, setEmployeeForm] = useState(emptyEmployee)
+
+  const [editingCustomer, setEditingCustomer] = useState(null)
+  const [showCustomerForm, setShowCustomerForm] = useState(false)
+  const [showPolicyForm, setShowPolicyForm] = useState(false)
+  const [showEmployeeForm, setShowEmployeeForm] = useState(false)
+
+  const [searchText, setSearchText] = useState('')
+
+  // Authentication
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async currentUser => {
+      setUser(currentUser)
+      setError('')
+
+      if (!currentUser) {
+        setRole('')
+        setLoading(false)
+        return
+      }
+
+      try {
+        const userDoc = await getDoc(
+          doc(db, 'users', currentUser.uid)
+        )
+
+        if (!userDoc.exists()) {
+          await signOut(auth)
+          setError('User profile not found')
+          setLoading(false)
+          return
+        }
+
+        const userData = userDoc.data()
+
+        if (userData.active === false) {
+          await signOut(auth)
+          setError('Your account is inactive. Contact Owner.')
+          setLoading(false)
+          return
+        }
+
+        setRole(userData.role || '')
+      } catch (err) {
+        setError(err.message)
+        await signOut(auth)
+      }
+
+      setLoading(false)
+    })
+
+    return unsubscribe
+  }, [])
+
+  // Login
+  const handleLogin = async e => {
+    e.preventDefault()
+
+    try {
+      setLoading(true)
+      setError('')
+
+      await signInWithEmailAndPassword(auth, email, password)
+
+    } catch (err) {
+      setError('Login failed: ' + err.message)
+      setLoading(false)
+    }
+  }
+
+  // Logout
+  const handleLogout = async () => {
+    await signOut(auth)
+    setRole('')
+    setCustomers([])
+    setPolicies([])
+    setEmployees([])
+    setActiveView('dashboard')
+  }
+
+  // Load Customers
+  useEffect(() => {
+    if (!user || !role) {
+      setCustomers([])
+      return
+    }
+
+    const customersRef = collection(db, 'customers')
+
+    const customersQuery =
+      role === 'owner'
+        ? customersRef
+        : query(
+            customersRef,
+            where('assignedTo', '==', user.uid)
+          )
+
+    return onSnapshot(
+      customersQuery,
+      snap => {
+        setCustomers(
+          snap.docs.map(d => ({
+            id: d.id,
+            ...d.data()
+          }))
+        )
+      },
+      err => setError('Customers Error: ' + err.message)
+    )
+  }, [user, role])
+
+  // Load Policies
+  useEffect(() => {
+    if (!user || !role) {
+      setPolicies([])
+      return
+    }
+
+    const policiesRef = collection(db, 'policies')
+
+    const policiesQuery =
+      role === 'owner'
+        ? policiesRef
+        : query(
+            policiesRef,
+            where('assignedTo', '==', user.uid)
+          )
+
+    return onSnapshot(
+      policiesQuery,
+      snap => {
+        setPolicies(
+          snap.docs.map(d => ({
+            id: d.id,
+            ...d.data()
+          }))
+        )
+      },
+      err => setError('Policies Error: ' + err.message)
+    )
+  }, [user, role])
+
+  // Load Employees - Owner only
+  useEffect(() => {
+    if (!user || role !== 'owner') {
+      setEmployees([])
+      return
+    }
+
+    const loadEmployees = async () => {
+      try {
+        const token = await auth.currentUser.getIdToken()
+
+        const response = await fetch(
+          'http://localhost:5000/api/employees',
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        )
+
+        const data = await response.json()
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Employee loading failed')
+        }
+
+        setEmployees(data.employees || [])
+      } catch (err) {
+        setError('Employee Error: ' + err.message)
+      }
+    }
+
+    loadEmployees()
+  }, [user, role])
+
+  // Save Customer
+  const saveCustomer = async e => {
+    e.preventDefault()
+
+    if (!user) return
+
+    try {
+      setSaving(true)
+      setError('')
+
+      if (editingCustomer) {
+        await updateDoc(
+          doc(db, 'customers', editingCustomer.id),
+          {
+            ...customerForm,
+            updatedAt: serverTimestamp()
+          }
+        )
+      } else {
+        await addDoc(collection(db, 'customers'), {
+          ...customerForm,
+          createdAt: serverTimestamp(),
+          createdBy: user.uid,
+          assignedTo: user.uid
+        })
+      }
+
+      setCustomerForm(emptyCustomer)
+      setEditingCustomer(null)
+      setShowCustomerForm(false)
+
+      alert('Customer saved successfully!')
+    } catch (err) {
+      setError(err.message)
+      alert(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // Edit Customer
+  const editCustomer = customer => {
+    setEditingCustomer(customer)
+
+    setCustomerForm({
+      name: customer.name || '',
+      mobile: customer.mobile || '',
+      email: customer.email || '',
+      address: customer.address || ''
+    })
+
+    setShowCustomerForm(true)
+  }
+
+  // Delete Customer - Owner only
+  const removeCustomer = async id => {
+    if (role !== 'owner') return
+
+    if (!window.confirm('Delete this customer?')) return
+
+    try {
+      await deleteDoc(doc(db, 'customers', id))
+      alert('Customer deleted successfully')
+    } catch (err) {
+      alert(err.message)
+    }
+  }
+
+  // Save Policy
+  const savePolicy = async e => {
+    e.preventDefault()
+
+    if (!user) return
+
+    try {
+      setSaving(true)
+
+      await addDoc(collection(db, 'policies'), {
+        ...policyForm,
+        premium: Number(policyForm.premium || 0),
+        commission: Number(policyForm.commission || 0),
+        createdAt: serverTimestamp(),
+        createdBy: user.uid,
+        assignedTo: user.uid
+      })
+
+      setPolicyForm(emptyPolicy)
+      setShowPolicyForm(false)
+
+      alert('Policy saved successfully!')
+    } catch (err) {
+      alert(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // Delete Policy - Owner only
+  const removePolicy = async id => {
+    if (role !== 'owner') return
+
+    if (!window.confirm('Delete this policy?')) return
+
+    try {
+      await deleteDoc(doc(db, 'policies', id))
+      alert('Policy deleted successfully')
+    } catch (err) {
+      alert(err.message)
+    }
+  }
+
+  // Add Employee
+  const handleAddEmployee = async e => {
+    e.preventDefault()
+
+    if (employees.length >= 10) {
+      alert('Maximum 10 employees allowed')
+      return
+    }
+
+    if (
+      !employeeForm.name ||
+      !employeeForm.email ||
+      !employeeForm.password
+    ) {
+      alert('Please fill all required fields')
+      return
+    }
+
+    try {
+      setSaving(true)
+
+      const currentUser = auth.currentUser
+
+      if (!currentUser) {
+        throw new Error('Please login again')
+      }
+
+      const token = await currentUser.getIdToken()
+
+      const response = await fetch(
+        'http://localhost:5000/api/employees',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(employeeForm)
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Employee creation failed')
+      }
+
+      setEmployeeForm(emptyEmployee)
+      setShowEmployeeForm(false)
+
+      const refreshResponse = await fetch(
+        'http://localhost:5000/api/employees',
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+
+      const refreshData = await refreshResponse.json()
+
+      if (refreshResponse.ok) {
+        setEmployees(refreshData.employees || [])
+      }
+
+      alert('Employee created successfully!')
+    } catch (err) {
+      alert(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // Activate / Deactivate Employee
+  const handleEmployeeStatus = async emp => {
+    try {
+      const currentUser = auth.currentUser
+
+      if (!currentUser) {
+        throw new Error('Please login again')
+      }
+
+      const token = await currentUser.getIdToken()
+
+      const response = await fetch(
+        `http://localhost:5000/api/employees/${emp.uid}/status`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            active: !emp.active
+          })
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Status update failed')
+      }
+
+      setEmployees(prev =>
+        prev.map(item =>
+          item.uid === emp.uid
+            ? { ...item, active: !emp.active }
+            : item
+        )
+      )
+
+      alert('Employee status updated successfully!')
+    } catch (err) {
+      alert(err.message)
+    }
+  }
+
+  // Dashboard calculations
+  const totalPremium = useMemo(
+    () => policies.reduce(
+      (sum, p) => sum + Number(p.premium || 0),
+      0
+    ),
+    [policies]
+  )
+
+  const totalCommission = useMemo(
+    () => policies.reduce(
+      (sum, p) => sum + Number(p.commission || 0),
+      0
+    ),
+    [policies]
+  )
+
+  // Employee Performance Report
+const employeeReports = useMemo(() => {
+  return employees.map(emp => {
+    const empCustomers = customers.filter(
+      c => c.assignedTo === emp.uid
+    )
+
+    const empPolicies = policies.filter(
+      p => p.assignedTo === emp.uid
+    )
+const currentMonthPolicies = empPolicies.filter(p => {
+  if (!p.startDate) return false
+
+  const date = new Date(p.startDate)
+  const today = new Date()
+
+  return (
+    date.getMonth() === today.getMonth() &&
+    date.getFullYear() === today.getFullYear()
+  )
+})
+
+const monthlyPremium = currentMonthPolicies.reduce(
+  (sum, p) => sum + Number(p.premium || 0),
+  0
+)
+
+const monthlyTarget = 100000
+
+const achievement = Math.min(
+  (monthlyPremium / monthlyTarget) * 100,
+  100
+)
+
+const remainingTarget = Math.max(
+  monthlyTarget - monthlyPremium,
+  0
+)
+    return {
+  uid: emp.uid,
+  name: emp.name,
+  customers: empCustomers.length,
+  policies: empPolicies.length,
+
+  premium: empPolicies.reduce(
+    (sum, p) => sum + Number(p.premium || 0),
+    0
+  ),
+
+  commission: empPolicies.reduce(
+    (sum, p) => sum + Number(p.commission || 0),
+    0
+  ),
+
+  monthlyTarget: monthlyTarget,
+  monthlyPremium: monthlyPremium,
+  achievement: achievement,
+  remainingTarget: remainingTarget
+}
+  })
+}, [employees, customers, policies])
+ // MONTHLY REPORT
+const [reportType, setReportType] = useState('monthly')
+
+const [reportMonth, setReportMonth] = useState(
+  new Date().getMonth() + 1
+)
+
+const [reportYear, setReportYear] = useState(
+  new Date().getFullYear()
+)
+
+const [customStartDate, setCustomStartDate] = useState('')
+const [customEndDate, setCustomEndDate] = useState('')
+
+const reportPolicies = policies.filter(policy => {
+  if (!policy.startDate) return false
+
+  const date = new Date(policy.startDate)
+
+  if (isNaN(date.getTime())) return false
+
+  if (reportType === 'monthly') {
+    return (
+      date.getMonth() + 1 === Number(reportMonth) &&
+      date.getFullYear() === Number(reportYear)
+    )
+  }
+
+  if (reportType === 'yearly') {
+    return date.getFullYear() === Number(reportYear)
+  }
+
+  if (reportType === 'custom') {
+    if (!customStartDate || !customEndDate) return false
+
+    return (
+      policy.startDate >= customStartDate &&
+      policy.startDate <= customEndDate
+    )
+  }
+
+  return false
+})
+
+const reportPremium = reportPolicies.reduce(
+  (sum, p) => sum + Number(p.premium || 0), 0
+)
+
+const reportCommission = reportPolicies.reduce(
+  (sum, p) => sum + Number(p.commission || 0), 0
+) 
+const handleCreateBackup = async () => {
+  try {
+    setBackupMessage('Backup creating...')
+    const token = await user.getIdToken()
+
+    const response = await fetch('http://localhost:5000/api/backup', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    })
+
+    const data = await response.json()
+    if (!response.ok) throw new Error(data.error || 'Backup failed')
+
+    setBackupMessage('Backup created successfully!')
+  } catch (err) {
+    setBackupMessage('Backup Error: ' + err.message)
+  }
+}
+
+const handleLoadBackups = async () => {
+  try {
+    setRestoreMessage('Loading backup files...')
+    const token = await user.getIdToken()
+
+    const response = await fetch('http://localhost:5000/api/backups', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+
+    const data = await response.json()
+    if (!response.ok) throw new Error(data.error || 'Loading backups failed')
+
+    setBackupFiles(data.backups || [])
+    setRestoreMessage('Backup files loaded successfully!')
+  } catch (err) {
+    setRestoreMessage('Backup Error: ' + err.message)
+  }
+}
+
+const handleRestoreBackup = async () => {
+  if (!selectedBackup) {
+    alert('Please select a backup file')
+    return
+  }
+
+  const confirmed = window.confirm(
+    'Are you sure you want to restore this backup? Existing records will not be overwritten.'
+  )
+
+  if (!confirmed) return
+
+  try {
+    setRestoreMessage('Restoring backup...')
+    const token = await user.getIdToken()
+
+    const response = await fetch('http://localhost:5000/api/restore', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ fileName: selectedBackup })
+    })
+
+    const data = await response.json()
+    if (!response.ok) throw new Error(data.error || 'Restore failed')
+
+    setRestoreMessage(
+  `Restore successful! Customers: ${data.restoredCustomers}, Policies: ${data.restoredPolicies}, Employees: ${data.restoredEmployees}`
+)
+  } catch (err) {
+    setRestoreMessage('Restore Error: ' + err.message)
+  }
+}
+const filteredCustomers = customers.filter(customer =>
+    `${customer.name} ${customer.mobile} ${customer.email}`
+      .toLowerCase()
+      .includes(searchText.toLowerCase())
+  )
+
+  const filteredPolicies = policies.filter(policy =>
+    `${policy.customerName} ${policy.policyNumber} ${policy.company}`
+      .toLowerCase()
+      .includes(searchText.toLowerCase())
+  )
+
+  if (loading) {
+    return (
+      <div className="login-page">
+        <h2>Loading Sanvi Insurance...</h2>
+      </div>
+    )
+  }
+
+  // Login Screen
+  if (!user) {
+    return (
+      <div className="login-page">
+        <form className="login-card" onSubmit={handleLogin}>
+          <ShieldCheck size={48} />
+
+          <h1>Sanvi Insurance</h1>
+          <p>Consultancy Management System</p>
+
+          {error && <p className="error">{error}</p>}
+
+          <Field
+            label="Email Address"
+            type="email"
+            value={email}
+            onChange={setEmail}
+            required
+          />
+
+          <Field
+            label="Password"
+            type="password"
+            value={password}
+            onChange={setPassword}
+            required
+          />
+
+          <button className="primary" disabled={loading}>
+            Login
+          </button>
+        </form>
+      </div>
+    )
+  }
+
+  if (!role) {
+    return (
+      <div className="login-page">
+        <p>Account role not found. Please contact Owner.</p>
+        <button onClick={handleLogout}>Logout</button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="app-layout">
+
+      {/* SIDEBAR */}
+      <aside className="sidebar">
+
+        <div className="brand">
+          <ShieldCheck size={32} />
+          <div>
+            <b>Sanvi Insurance</b>
+            <small>Consultancy</small>
+          </div>
+        </div>
+
+        <nav className="nav-menu">
+
+          <button
+            className={activeView === 'dashboard' ? 'active' : ''}
+            onClick={() => setActiveView('dashboard')}
+          >
+            <LayoutDashboard size={18} />
+            Dashboard
+          </button>
+
+          <button
+            className={activeView === 'customers' ? 'active' : ''}
+            onClick={() => setActiveView('customers')}
+          >
+            <Users size={18} />
+            Customers
+          </button>
+
+          <button
+            className={activeView === 'policies' ? 'active' : ''}
+            onClick={() => setActiveView('policies')}
+          >
+            <FileText size={18} />
+            Policies
+          </button>
+
+          {role === 'owner' && (
+            <button
+              className={activeView === 'employees' ? 'active' : ''}
+              onClick={() => setActiveView('employees')}
+            >
+              <Users size={18} />
+              Employees
+            </button>
+          )}
+
+        </nav>
+
+        <div className="sidebar-bottom">
+          <p>{user.email}</p>
+          <small>{role.toUpperCase()}</small>
+
+          <button onClick={handleLogout}>
+            <LogOut size={17} />
+            Logout
+          </button>
+        </div>
+
+      </aside>
+
+      {/* MAIN CONTENT */}
+      <main className="main-content">
+
+        <header className="topbar">
+          <h2>Sanvi Insurance Consultancy</h2>
+          <span>{role === 'owner' ? 'Owner Account' : 'Employee Account'}</span>
+        </header>
+
+        {error && (
+          <div className="error-message">
+            <AlertTriangle size={18} />
+            {error}
+          </div>
+        )}
+
+        {/* DASHBOARD */}
+        {activeView === 'dashboard' && (
+          <section>
+
+            <div className="page-heading">
+              <h2>Dashboard</h2>
+              <p>Welcome to Sanvi Insurance Consultancy</p>
+            </div>
+
+            <div className="stats-grid">
+
+              <Stat
+                icon={<Users />}
+                label="Total Customers"
+                value={customers.length}
+              />
+
+              <Stat
+                icon={<FileText />}
+                label="Total Policies"
+                value={policies.length}
+              />
+
+              <Stat
+                icon={<IndianRupee />}
+                label="Total Premium"
+                value={'₹' + totalPremium.toLocaleString('en-IN')}
+              />
+
+              <Stat
+                icon={<IndianRupee />}
+                label="Total Commission"
+                value={'₹' + totalCommission.toLocaleString('en-IN')}
+              />
+
+            </div>
+
+{role === 'owner' && (
+  <div className="content-card">
+    <h3>Employee Performance Report</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Customers</th>
+          <th>Policies</th>
+          <th>Premium</th>
+          <th>Commission</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {employeeReports.map(emp => (
+          <tr key={emp.uid}>
+            <td>{emp.name}</td>
+            <td>{emp.customers}</td>
+            <td>{emp.policies}</td>
+            <td>₹{emp.premium.toLocaleString('en-IN')}</td>
+            <td>₹{emp.commission.toLocaleString('en-IN')}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    {employeeReports.length === 0 && (
+      <p>No employee data available.</p>
+    )}
+  </div>
+)}
+
+{role === 'owner' && (
+  <div className="content-card">
+    <h3>Premium & Commission Report</h3>
+<button
+  className="primary"
+  onClick={handleCreateBackup}
+>
+  Create Backup
+</button>
+
+{backupMessage && <p>{backupMessage}</p>}
+
+<hr />
+
+<h3>Backup & Restore</h3>
+
+<button
+  className="primary"
+  onClick={handleLoadBackups}
+>
+  Load Backup Files
+</button>
+
+<select
+  value={selectedBackup}
+  onChange={e => setSelectedBackup(e.target.value)}
+>
+  <option value="">Select Backup File</option>
+
+  {backupFiles.map(file => (
+    <option key={file} value={file}>
+      {file}
+    </option>
+  ))}
+</select>
+
+<button
+  className="danger"
+  onClick={handleRestoreBackup}
+  disabled={!selectedBackup}
+>
+  Restore Backup
+</button>
+
+{restoreMessage && <p>{restoreMessage}</p>}
+    <div className="form-grid">
+      <label>
+        Report Type
+        <select
+          value={reportType}
+          onChange={e => setReportType(e.target.value)}
+        >
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+          <option value="custom">Custom Date Range</option>
+        </select>
+      </label>
+
+      {reportType !== 'custom' && (
+        <label>
+          Year
+          <select
+            value={reportYear}
+            onChange={e => setReportYear(e.target.value)}
+          >
+            {Array.from({ length: 8 }, (_, i) =>
+              new Date().getFullYear() - 5 + i
+            ).map(year => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {reportType === 'monthly' && (
+        <label>
+          Month
+          <select
+            value={reportMonth}
+            onChange={e => setReportMonth(e.target.value)}
+          >
+            {[
+              'January', 'February', 'March', 'April',
+              'May', 'June', 'July', 'August',
+              'September', 'October', 'November', 'December'
+            ].map((month, i) => (
+              <option key={i} value={i + 1}>
+                {month}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {reportType === 'custom' && (
+        <>
+          <label>
+            Start Date
+            <input
+              type="date"
+              value={customStartDate}
+              onChange={e => setCustomStartDate(e.target.value)}
+            />
+          </label>
+
+          <label>
+            End Date
+            <input
+              type="date"
+              value={customEndDate}
+              onChange={e => setCustomEndDate(e.target.value)}
+            />
+          </label>
+        </>
+      )}
+    </div>
+
+    {reportType === 'custom' &&
+      customStartDate &&
+      customEndDate &&
+      customStartDate > customEndDate && (
+        <p className="error">
+          Start Date cannot be after End Date.
+        </p>
+      )}
+
+    <div className="stats-grid">
+      <Stat
+        icon={<FileText />}
+        label="Report Policies"
+        value={reportPolicies.length}
+      />
+
+      <Stat
+        icon={<IndianRupee />}
+        label="Report Premium"
+        value={'₹' + reportPremium.toLocaleString('en-IN')}
+      />
+
+      <Stat
+        icon={<IndianRupee />}
+        label="Report Commission"
+        value={'₹' + reportCommission.toLocaleString('en-IN')}
+            />
+
+    </div>
+
+    <div className="action-row">
+      <button
+        className="primary"
+        onClick={downloadExcelReport}
+      >
+        Download Excel
+      </button>
+
+      <button
+        className="secondary"
+        onClick={downloadPDFReport}
+      >
+        Download PDF
+      </button>
+    </div>
+
+  </div>
+)}
+
+            
+{role === 'owner' && (
+  <div className="content-card">
+    <h3>Employee-wise Detailed Report</h3>
+
+    {employeeReports.map(emp => (
+      <div key={emp.uid} className="content-card">
+        <h4>{emp.name}</h4>
+
+        <div className="stats-grid">
+          <Stat
+            icon={<Users />}
+            label="Total Customers"
+            value={emp.customers}
+          />
+
+          <Stat
+            icon={<FileText />}
+            label="Total Policies"
+            value={emp.policies}
+          />
+
+          <Stat
+            icon={<IndianRupee />}
+            label="Total Premium"
+            value={'₹' + emp.premium.toLocaleString('en-IN')}
+          />
+
+          <Stat
+            icon={<IndianRupee />}
+            label="Total Commission"
+            value={'₹' + emp.commission.toLocaleString('en-IN')}
+          />
+        </div>
+
+        <h4>Policy Details</h4>
+
+        <div className="content-card">
+          <h4>Monthly Sales Target</h4>
+
+          <p>
+            Target: ₹{emp.monthlyTarget.toLocaleString('en-IN')}
+          </p>
+
+          <p>
+            Achieved: ₹{emp.monthlyPremium.toLocaleString('en-IN')}
+          </p>
+
+          <p>
+            Achievement: {emp.achievement.toFixed(1)}%
+          </p>
+
+          <p>
+            Remaining: ₹{emp.remainingTarget.toLocaleString('en-IN')}
+          </p>
+
+          <h4>
+            Status: {emp.monthlyPremium >= emp.monthlyTarget
+              ? 'Target Achieved'
+              : 'Target Pending'}
+          </h4>
+        </div>
+
+        {policies
+          .filter(policy => policy.assignedTo === emp.uid)
+          .map(policy => (
+            <div className="list-row" key={policy.id}>
+              <div>
+                <b>{policy.customerName}</b>
+                <p>Policy No: {policy.policyNumber}</p>
+                <p>Company: {policy.company}</p>
+                <p>Start Date: {policy.startDate || '-'}</p>
+              </div>
+
+              <div>
+                <p>Premium: ₹{Number(policy.premium || 0).toLocaleString('en-IN')}</p>
+                <p>Commission: ₹{Number(policy.commission || 0).toLocaleString('en-IN')}</p>
+              </div>
+            </div>
+          ))}
+
+                        {emp.policies === 0 && (
+          <p>No policies available.</p>
+        )}
+      </div>
+    ))}
+  </div>
+)}
+<div className="content-card">
+  <h3>Recent Customers</h3>
+              {customers.slice(0, 5).map(customer => (
+                <div className="list-row" key={customer.id}>
+                  <div>
+                    <b>{customer.name}</b>
+                    <p>{customer.mobile}</p>
+                  </div>
+                  <CheckCircle color="green" />
+                </div>
+              ))}
+
+              {customers.length === 0 && (
+                <p>No customers available.</p>
+              )}
+            </div>
+
+          </section>
+        )}
+
+        {/* CUSTOMERS */}
+        {activeView === 'customers' && (
+          <section className="content-card">
+
+            <div className="section-heading">
+              <div>
+                <h2>Customer Management</h2>
+                <p>Manage your customers</p>
+              </div>
+
+              <button
+                className="primary"
+                onClick={() => {
+                  setEditingCustomer(null)
+                  setCustomerForm(emptyCustomer)
+                  setShowCustomerForm(!showCustomerForm)
+                }}
+              >
+                <Plus size={17} />
+                Add Customer
+              </button>
+            </div>
+
+            {showCustomerForm && (
+              <form className="policy-form" onSubmit={saveCustomer}>
+
+                <h3>
+                  {editingCustomer ? 'Edit Customer' : 'New Customer'}
+                </h3>
+
+                <div className="form-grid">
+
+                  <Field
+                    label="Customer Name"
+                    value={customerForm.name}
+                    onChange={v => setCustomerForm({
+                      ...customerForm,
+                      name: v
+                    })}
+                    required
+                  />
+
+                  <Field
+                    label="Mobile Number"
+                    value={customerForm.mobile}
+                    onChange={v => setCustomerForm({
+                      ...customerForm,
+                      mobile: v
+                    })}
+                    required
+                  />
+
+                  <Field
+                    label="Email"
+                    type="email"
+                    value={customerForm.email}
+                    onChange={v => setCustomerForm({
+                      ...customerForm,
+                      email: v
+                    })}
+                  />
+
+                  <Field
+                    label="Address"
+                    value={customerForm.address}
+                    onChange={v => setCustomerForm({
+                      ...customerForm,
+                      address: v
+                    })}
+                  />
+
+                </div>
+
+                <button className="primary" disabled={saving}>
+                  {saving ? 'Saving...' : 'Save Customer'}
+                </button>
+
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    setShowCustomerForm(false)
+                    setEditingCustomer(null)
+                  }}
+                >
+                  Cancel
+                </button>
+
+              </form>
+            )}
+
+            <SearchBox
+              value={searchText}
+              onChange={setSearchText}
+              placeholder="Search customer..."
+            />
+
+            <div className="card-grid">
+
+              {filteredCustomers.map(customer => (
+                <div className="customer-card" key={customer.id}>
+
+                  <h3>{customer.name}</h3>
+                  <p>Mobile: {customer.mobile}</p>
+                  <p>Email: {customer.email || '-'}</p>
+                  <p>Address: {customer.address || '-'}</p>
+
+                  <div className="action-row">
+
+                    <button onClick={() => editCustomer(customer)}>
+                      <Pencil size={16} />
+                      Edit
+                    </button>
+
+                    {role === 'owner' && (
+                      <button
+                        className="danger"
+                        onClick={() => removeCustomer(customer.id)}
+                      >
+                        <Trash2 size={16} />
+                        Delete
+                      </button>
+                    )}
+
+                  </div>
+
+                </div>
+              ))}
+
+            </div>
+
+            {filteredCustomers.length === 0 && (
+              <p>No customers found.</p>
+            )}
+
+          </section>
+        )}
+
+        {/* POLICIES */}
+        {activeView === 'policies' && (
+          <section className="content-card">
+
+            <div className="section-heading">
+              <div>
+                <h2>Policy Management</h2>
+                <p>Manage insurance policies</p>
+              </div>
+
+              <button
+                className="primary"
+                onClick={() => setShowPolicyForm(!showPolicyForm)}
+              >
+                <Plus size={17} />
+                Add Policy
+              </button>
+            </div>
+
+            {showPolicyForm && (
+              <form className="policy-form" onSubmit={savePolicy}>
+
+                <h3>New Insurance Policy</h3>
+
+                <div className="form-grid">
+
+                  <label>
+                    Customer Name
+                    <select
+                      value={policyForm.customerName}
+                      onChange={e => setPolicyForm({
+                        ...policyForm,
+                        customerName: e.target.value
+                      })}
+                      required
+                    >
+                      <option value="">Select Customer</option>
+                      {customers.map(c => (
+                        <option key={c.id} value={c.name}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <Field
+                    label="Policy Number"
+                    value={policyForm.policyNumber}
+                    onChange={v => setPolicyForm({
+                      ...policyForm,
+                      policyNumber: v
+                    })}
+                    required
+                  />
+
+                  <Field
+                    label="Insurance Company"
+                    value={policyForm.company}
+                    onChange={v => setPolicyForm({
+                      ...policyForm,
+                      company: v
+                    })}
+                  />
+
+                  <Field
+                    label="Policy Type"
+                    value={policyForm.type}
+                    onChange={v => setPolicyForm({
+                      ...policyForm,
+                      type: v
+                    })}
+                  />
+
+                  <Field
+                    label="Premium Amount"
+                    type="number"
+                    value={policyForm.premium}
+                    onChange={v => setPolicyForm({
+                      ...policyForm,
+                      premium: v
+                    })}
+                    required
+                  />
+
+                  <Field
+                    label="Commission Amount"
+                    type="number"
+                    value={policyForm.commission}
+                    onChange={v => setPolicyForm({
+                      ...policyForm,
+                      commission: v
+                    })}
+                  />
+
+                  <Field
+                    label="Start Date"
+                    type="date"
+                    value={policyForm.startDate}
+                    onChange={v => setPolicyForm({
+                      ...policyForm,
+                      startDate: v
+                    })}
+                  />
+
+                  <Field
+                    label="End Date"
+                    type="date"
+                    value={policyForm.endDate}
+                    onChange={v => setPolicyForm({
+                      ...policyForm,
+                      endDate: v
+                    })}
+                  />
+
+                </div>
+
+                <button className="primary" disabled={saving}>
+                  {saving ? 'Saving...' : 'Save Policy'}
+                </button>
+
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => setShowPolicyForm(false)}
+                >
+                  Cancel
+                </button>
+
+              </form>
+            )}
+
+            <SearchBox
+              value={searchText}
+              onChange={setSearchText}
+              placeholder="Search policy..."
+            />
+
+            <div className="card-grid">
+
+              {filteredPolicies.map(policy => (
+                <div className="customer-card" key={policy.id}>
+
+                  <h3>{policy.customerName}</h3>
+                  <p>Policy No: {policy.policyNumber}</p>
+                  <p>Company: {policy.company}</p>
+                  <p>Type: {policy.type}</p>
+                  <p>Premium: ₹{Number(policy.premium || 0).toLocaleString('en-IN')}</p>
+                  <p>Commission: ₹{Number(policy.commission || 0).toLocaleString('en-IN')}</p>
+                  <p>Expiry: {policy.endDate || '-'}</p>
+
+                  {role === 'owner' && (
+                    <button
+                      className="danger"
+                      onClick={() => removePolicy(policy.id)}
+                    >
+                      <Trash2 size={16} />
+                      Delete Policy
+                    </button>
+                  )}
+
+                </div>
+              ))}
+
+            </div>
+
+            {filteredPolicies.length === 0 && (
+              <p>No policies found.</p>
+            )}
+
+          </section>
+        )}
+
+        {/* EMPLOYEES */}
+        <div style={{background:'yellow', padding:'20px', color:'black'}}>
+  EMPLOYEE TEST VISIBLE
+</div>
+        <p>Current Page: {activeView} | Role: {role}</p>
+        {activeView === 'employees' && role === 'owner' && (
+          <section className="content-card">
+
+            <div className="section-heading">
+              <div>
+                <h2>Employee Management</h2>
+                <p>Maximum 10 employees allowed</p>
+              </div>
+
+              <button
+                className="primary"
+                onClick={() => setShowEmployeeForm(!showEmployeeForm)}
+                disabled={employees.length >= 10}
+              >
+                <Plus size={17} />
+                Add Employee
+              </button>
+            </div>
+
+            {showEmployeeForm && (
+              <form
+                className="policy-form"
+                onSubmit={handleAddEmployee}
+              >
+
+                <h3>New Employee</h3>
+
+                <div className="form-grid">
+
+                  <Field
+                    label="Employee Name"
+                    value={employeeForm.name}
+                    onChange={v => setEmployeeForm({
+                      ...employeeForm,
+                      name: v
+                    })}
+                    required
+                  />
+
+                  <Field
+                    label="Mobile Number"
+                    value={employeeForm.mobile}
+                    onChange={v => setEmployeeForm({
+                      ...employeeForm,
+                      mobile: v
+                    })}
+                  />
+
+                  <Field
+                    label="Email Address"
+                    type="email"
+                    value={employeeForm.email}
+                    onChange={v => setEmployeeForm({
+                      ...employeeForm,
+                      email: v
+                    })}
+                    required
+                  />
+
+                  <Field
+                    label="Password"
+                    type="password"
+                    value={employeeForm.password}
+                    onChange={v => setEmployeeForm({
+                      ...employeeForm,
+                      password: v
+                    })}
+                    required
+                  />
+
+                </div>
+
+                <button className="primary" disabled={saving}>
+                  {saving ? 'Creating...' : 'Create Employee'}
+                </button>
+
+              </form>
+            )}
+
+            <div className="card-grid">
+
+              {employees.map((emp, index) => (
+                <div className="customer-card" key={emp.uid || index}>
+
+                  <h3>{emp.name || 'Employee'}</h3>
+                  <p>Email: {emp.email}</p>
+                  <p>Mobile: {emp.mobile || '-'}</p>
+
+                  <p>
+                    Status: {emp.active ? 'Active' : 'Inactive'}
+                  </p>
+
+                  <button
+                    className={emp.active ? 'danger' : 'primary'}
+                    onClick={() => handleEmployeeStatus(emp)}
+                  >
+                    {emp.active ? 'Deactivate' : 'Activate'}
+                  </button>
+
+                </div>
+              ))}
+
+            </div>
+
+            {employees.length === 0 && (
+              <p>No employees available.</p>
+            )}
+
+          </section>
+        )}
+
+        <footer>
+          Sanvi Insurance Consultancy · Secure workspace
+        </footer>
+
+      </main>
+    </div>
+  )
+}
+
+// STAT CARD
+function Stat({ icon, label, value }) {
+  return (
+    <div className="stat-card">
+      <div className="stat-icon">{icon}</div>
+
+      <div>
+        <p>{label}</p>
+        <strong>{value}</strong>
+      </div>
+    </div>
+  )
+}
+
+// INPUT FIELD
+function Field({
+  label,
+  value,
+  onChange,
+  type = 'text',
+  required = false
+}) {
+  return (
+    <label>
+      {label}
+
+      <input
+        type={type}
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        required={required}
+      />
+    </label>
+  )
+}
+
+// SEARCH BOX
+function SearchBox({ value, onChange, placeholder }) {
+  return (
+    <div className="search">
+      <Search size={17} />
+
+      <input
+        placeholder={placeholder}
+        value={value}
+        onChange={e => onChange(e.target.value)}
+      />
+    </div>
+  )
+}

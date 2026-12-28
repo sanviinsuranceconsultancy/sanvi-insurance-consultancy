@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+build/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Firebase Admin Secret
+serviceAccountKey.json
+**/serviceAccountKey.json
+
+# Backup files
+server/backups/
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+**/serviceAccountKey*.json
