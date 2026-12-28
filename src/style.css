@@ -1037,3 +1037,30 @@ header {
 .content-card table tbody tr:last-child td {
   border-bottom: none;
 }
+/* ===== PREMIUM HEADER & PAGE HEADING ===== */
+
+.topbar {
+  background: linear-gradient(120deg, #FFFFFF, #F0F6FA) !important;
+  border-bottom: 2px solid #D4A84F !important;
+  box-shadow: 0 4px 15px rgba(36, 71, 101, 0.06);
+}
+
+.topbar span {
+  background: #E8F3F3;
+  color: #087E8B !important;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.page-heading h2 {
+  color: #244765 !important;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.page-heading p {
+  color: #64748B !important;
+  font-size: 14px;
+}
