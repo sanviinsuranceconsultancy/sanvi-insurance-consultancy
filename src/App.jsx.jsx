@@ -284,7 +284,7 @@ const [user, setUser] = useState(null)
         const token = await auth.currentUser.getIdToken()
 
         const response = await fetch(
-          'http://localhost:5000/api/employees',
+          'https://sanvi-insurance-consultancy.onrender.com/api/employees',
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -448,7 +448,7 @@ const [user, setUser] = useState(null)
       const token = await currentUser.getIdToken()
 
       const response = await fetch(
-        'http://localhost:5000/api/employees',
+        'http://sanvi-insurance-consultancy.onrender.com/api/employees',
         {
           method: 'POST',
           headers: {
@@ -469,7 +469,7 @@ const [user, setUser] = useState(null)
       setShowEmployeeForm(false)
 
       const refreshResponse = await fetch(
-        'http://localhost:5000/api/employees',
+        'http://sanvi-insurance-consultancy.onrender.com/api/employees',
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -503,7 +503,7 @@ const [user, setUser] = useState(null)
       const token = await currentUser.getIdToken()
 
       const response = await fetch(
-        `http://localhost:5000/api/employees/${emp.uid}/status`,
+        `http://sanvi-insurance-consultancy.onrender.com/api/employees/${emp.uid}/status`,
         {
           method: 'PATCH',
           headers: {
@@ -672,7 +672,7 @@ const handleCreateBackup = async () => {
     const token = await user.getIdToken()
 
     const response = await fetch(
-      'http://localhost:5000/api/backup',
+      'http://sanvi-insurance-consultancy.onrender.com/api/backup',
       {
         method: 'POST',
         headers: {
