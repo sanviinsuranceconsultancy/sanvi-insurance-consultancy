@@ -1064,3 +1064,88 @@ header {
   color: #64748B !important;
   font-size: 14px;
 }
+/* ===== SANVI PREMIUM LOGIN PAGE ===== */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(
+    135deg,
+    #244765,
+    #376487,
+    #087E8B
+  ) !important;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 35px !important;
+  background: #FFFFFF !important;
+  border-radius: 22px !important;
+  border: 1px solid #D4A84F !important;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.22) !important;
+  text-align: center;
+}
+
+.login-card > svg {
+  color: #D4A84F !important;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 12px;
+}
+
+.login-card h1 {
+  color: #244765 !important;
+  font-size: 28px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.login-card > p {
+  color: #64748B;
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+.login-card label {
+  display: block;
+  text-align: left;
+  color: #244765;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #DCE7ED;
+  border-radius: 10px;
+  margin-top: 7px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.login-card input:focus {
+  border-color: #087E8B;
+  box-shadow: 0 0 0 3px rgba(8, 126, 139, 0.12);
+}
+
+.login-card .primary {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #087E8B, #244765) !important;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.login-card .primary:hover {
+  background: #D4A84F !important;
+  color: #102A43;
+}
