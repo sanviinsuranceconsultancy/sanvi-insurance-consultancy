@@ -914,3 +914,9 @@ header {
 .stats-grid .stat-card strong {
   color: #244765 !important;
 }
+/* Owner Dashboard Company Name */
+.topbar h2 {
+  color: #111111 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.5px;
+}
