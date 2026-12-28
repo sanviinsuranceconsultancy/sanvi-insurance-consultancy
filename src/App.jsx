@@ -136,7 +136,7 @@ const [restoreMessage, setRestoreMessage] = useState('')
 const [selectedBackup, setSelectedBackup] = useState('')
 const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-
+const [showPassword, setShowPassword] = useState(false)
   const [activeView, setActiveView] = useState('dashboard')
 
   const [customers, setCustomers] = useState([])
@@ -842,13 +842,26 @@ const filteredCustomers = customers.filter(customer =>
 
           {error && <p className="error">{error}</p>}
 
-          <Field
-            label="Email Address"
-            type="email"
-            value={email}
-            onChange={setEmail}
-            required
-          />
+          <div className="password-field">
+  <label>Password</label>
+
+  <div className="password-input-wrap">
+    <input
+      type={showPassword ? 'text' : 'password'}
+      value={password}
+      onChange={e => setPassword(e.target.value)}
+      required
+    />
+
+    <button
+      type="button"
+      className="password-toggle"
+      onClick={() => setShowPassword(!showPassword)}
+    >
+      {showPassword ? 'Hide' : 'Show'}
+    </button>
+  </div>
+</div>
 
           <Field
             label="Password"

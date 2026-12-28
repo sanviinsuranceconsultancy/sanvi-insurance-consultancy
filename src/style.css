@@ -1149,3 +1149,29 @@ header {
   background: #D4A84F !important;
   color: #102A43;
 }
+/* ===== PASSWORD SHOW HIDE ===== */
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  padding-right: 65px !important;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: #087E8B;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.password-toggle:hover {
+  color: #D4A84F;
+}
