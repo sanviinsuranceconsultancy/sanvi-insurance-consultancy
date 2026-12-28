@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
-  signOut
+  signOut,
+  sendPasswordResetEmail
 } from 'firebase/auth'
 
 import {
@@ -214,7 +215,20 @@ const [showPassword, setShowPassword] = useState(false)
       setLoading(false)
     }
   }
+  // Forgot Password
+  const handleForgotPassword = async () => {
+    if (!email) {
+      alert('Please enter your email address first.')
+      return
+    }
 
+    try {
+      await sendPasswordResetEmail(auth, email)
+      alert('Password reset link sent to your email.')
+    } catch (err) {
+      alert('Error: ' + err.message)
+    }
+  }
   // Logout
   const handleLogout = async () => {
     await signOut(auth)
@@ -873,6 +887,13 @@ const filteredCustomers = customers.filter(customer =>
 
           <button className="primary" disabled={loading}>
             Login
+          <button
+  type="button"
+  className="forgot-password"
+  onClick={handleForgotPassword}
+>
+  Forgot Password?
+</button>
           </button>
         </form>
       </div>

@@ -1175,3 +1175,20 @@ header {
 .password-toggle:hover {
   color: #D4A84F;
 }
+/* ===== FORGOT PASSWORD BUTTON ===== */
+.forgot-password {
+  display: block;
+  margin: 16px auto 0;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: #087E8B;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.forgot-password:hover {
+  color: #D4A84F;
+  text-decoration: underline;
+}
