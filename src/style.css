@@ -966,3 +966,36 @@ header {
 .nav-menu button:hover {
   transform: translateX(3px);
 }
+/* ===== PREMIUM DASHBOARD SUMMARY CARDS ===== */
+
+.stat-card {
+  background: linear-gradient(145deg, #FFFFFF, #F7FAFC) !important;
+  border: 1px solid #E1EAF0 !important;
+  border-radius: 16px !important;
+  padding: 22px !important;
+  box-shadow: 0 5px 18px rgba(36, 71, 101, 0.07) !important;
+  transition: all 0.3s ease !important;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  border-color: #D4A84F !important;
+  box-shadow: 0 10px 25px rgba(36, 71, 101, 0.13) !important;
+}
+
+.stat-card .stat-icon {
+  border-radius: 12px !important;
+  background: #E8F3F3 !important;
+  color: #087E8B !important;
+}
+
+.stat-card strong {
+  color: #244765 !important;
+  font-size: 26px !important;
+  font-weight: 800 !important;
+}
+
+.stat-card p {
+  color: #64748B !important;
+  font-weight: 600 !important;
+}
