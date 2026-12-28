@@ -1706,10 +1706,7 @@ const filteredCustomers = customers.filter(customer =>
         )}
 
         {/* EMPLOYEES */}
-        <div style={{background:'yellow', padding:'20px', color:'black'}}>
-  EMPLOYEE TEST VISIBLE
-</div>
-        <p>Current Page: {activeView} | Role: {role}</p>
+        
         {activeView === 'employees' && role === 'owner' && (
           <section className="content-card">
 
