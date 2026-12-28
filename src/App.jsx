@@ -1320,13 +1320,13 @@ const filteredCustomers = customers.filter(customer =>
           }
         />
         <Line
-          type="monotone"
-          dataKey="premium"
-          stroke="#2563eb"
-          strokeWidth={3}
-          dot={{ r: 5 }}
-          activeDot={{ r: 7 }}
-        />
+  type="monotone"
+  dataKey="premium"
+  stroke="#D4A84F"
+  strokeWidth={4}
+  dot={{ r: 5, fill: '#D4A84F', stroke: '#102A43', strokeWidth: 2 }}
+  activeDot={{ r: 8, fill: '#087E8B' }}
+/>
       </LineChart>
     </ResponsiveContainer>
   </div>
@@ -1352,13 +1352,13 @@ const filteredCustomers = customers.filter(customer =>
               <Cell
                 key={entry.name}
                 fill={[
-                  '#2563eb',
-                  '#16a34a',
-                  '#f59e0b',
-                  '#9333ea',
-                  '#ef4444',
-                  '#0891b2'
-                ][index % 6]}
+  '#102A43',
+  '#087E8B',
+  '#D4A84F',
+  '#0B6570',
+  '#B58A2A',
+  '#1E5B89'
+][index % 6]}
               />
             ))}
           </Pie>
@@ -1374,7 +1374,7 @@ const filteredCustomers = customers.filter(customer =>
 </div>
 <div className="content-card">
   <div className="content-card employee-reports-card">
-    
+
   </div>
   <h3>Recent Customers</h3>
               {customers.slice(0, 5).map(customer => (

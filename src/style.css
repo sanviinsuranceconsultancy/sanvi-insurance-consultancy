@@ -710,3 +710,165 @@ header .primary:hover {
     min-width: 750px;
   }
 }
+/* ===== SANVI PREMIUM CORPORATE THEME ===== */
+
+:root {
+  --sanvi-navy: #102A43;
+  --sanvi-teal: #087E8B;
+  --sanvi-gold: #D4A84F;
+  --sanvi-bg: #F4F7FA;
+  --sanvi-white: #FFFFFF;
+}
+
+/* Main Background */
+body,
+.app-shell,
+.main-content {
+  background: var(--sanvi-bg);
+}
+
+/* Sidebar */
+.sidebar {
+  background: linear-gradient(
+    180deg,
+    #102A43,
+    #071D35
+  );
+}
+
+/* Active Navigation */
+.nav-menu button.active {
+  background: linear-gradient(
+    90deg,
+    #087E8B,
+    #0B6570
+  );
+  border-left: 3px solid #D4A84F;
+}
+
+/* Main Headings */
+h1, h2, h3 {
+  color: var(--sanvi-navy);
+}
+
+/* Summary Icons */
+.stat-card .stat-icon {
+  background: #E0F2F1;
+  color: var(--sanvi-teal);
+}
+
+/* Summary Values */
+.stat-card strong {
+  color: var(--sanvi-navy);
+}
+
+/* Primary Buttons */
+.primary {
+  background: var(--sanvi-teal);
+  color: white;
+}
+
+.primary:hover {
+  background: #06636D;
+}
+
+/* Cards */
+.content-card,
+.chart-card,
+.reports-card,
+.employee-reports-card {
+  background: var(--sanvi-white);
+  border-color: #DCE7ED;
+}
+
+/* Gold Highlight */
+.achievement-info strong {
+  color: #B58A2A;
+}
+
+.achievement-fill {
+  background: linear-gradient(
+    90deg,
+    #087E8B,
+    #D4A84F
+  );
+}
+body {
+  background: #F4F7FA !important;
+}
+
+.sidebar {
+  background: #102A43 !important;
+}
+
+.primary {
+  background: #087E8B !important;
+}
+/* ===== SANVI GOLD ACCENTS ===== */
+
+/* Sidebar Active Menu */
+.nav-menu button.active {
+  border-left: 4px solid #D4A84F !important;
+}
+
+/* Dashboard Header Accent */
+header .eyebrow {
+  color: #D4A84F !important;
+}
+
+/* Chart Titles Accent */
+.chart-card h3 {
+  border-left: 4px solid #D4A84F;
+  padding-left: 10px;
+}
+
+/* Report Headings */
+.reports-card h3,
+.employee-reports-card h3 {
+  border-bottom: 2px solid #D4A84F;
+  padding-bottom: 12px;
+}
+
+/* Achievement Highlight */
+.achievement-info strong {
+  color: #B58A2A !important;
+}
+
+/* Gold Hover Border */
+.stat-card:hover {
+  border-color: #D4A84F !important;
+}
+/* ===== VISIBLE SANVI GOLD THEME ===== */
+
+/* Header Gold Border */
+header {
+  border-top: 5px solid #D4A84F !important;
+}
+
+/* Dashboard Cards Gold Top Accent */
+.stats-grid .stat-card {
+  border-top: 4px solid #D4A84F !important;
+}
+
+/* Chart Heading */
+.chart-card h3 {
+  border-left: 5px solid #D4A84F !important;
+  padding-left: 12px !important;
+}
+
+/* Report Heading */
+.reports-card h3,
+.employee-reports-card h3 {
+  border-bottom: 3px solid #D4A84F !important;
+}
+
+/* Sidebar Active Menu */
+.nav-menu button.active {
+  border-left: 5px solid #D4A84F !important;
+}
+
+/* Gold Button Hover */
+.primary:hover {
+  background: #B58A2A !important;
+  color: white !important;
+}
