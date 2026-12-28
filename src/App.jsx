@@ -855,7 +855,13 @@ const filteredCustomers = customers.filter(customer =>
           <p>Consultancy Management System</p>
 
           {error && <p className="error">{error}</p>}
-
+<Field
+  label="Email Address"
+  type="email"
+  value={email}
+  onChange={setEmail}
+  required
+/>
           <div className="password-field">
   <label>Password</label>
 
@@ -877,24 +883,18 @@ const filteredCustomers = customers.filter(customer =>
   </div>
 </div>
 
-          <Field
-            label="Password"
-            type="password"
-            value={password}
-            onChange={setPassword}
-            required
-          />
+<button className="primary" disabled={loading}>
+  Login
+</button>
 
-          <button className="primary" disabled={loading}>
-            Login
-          <button
+<button
   type="button"
   className="forgot-password"
   onClick={handleForgotPassword}
 >
   Forgot Password?
 </button>
-          </button>
+          
         </form>
       </div>
     )
