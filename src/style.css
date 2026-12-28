@@ -999,3 +999,41 @@ header {
   color: #64748B !important;
   font-weight: 600 !important;
 }
+/* ===== PREMIUM TABLE DESIGN ===== */
+
+.content-card table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.content-card table thead th {
+  background: #244765 !important;
+  color: #FFFFFF !important;
+  padding: 14px 16px !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  border-bottom: 3px solid #D4A84F;
+}
+
+.content-card table tbody td {
+  padding: 13px 16px !important;
+  border-bottom: 1px solid #E8EEF2;
+  color: #334155;
+  font-size: 13px;
+}
+
+.content-card table tbody tr:nth-child(even) {
+  background: #F7FAFC;
+}
+
+.content-card table tbody tr:hover {
+  background: #EAF4F5;
+}
+
+.content-card table tbody tr:last-child td {
+  border-bottom: none;
+}
