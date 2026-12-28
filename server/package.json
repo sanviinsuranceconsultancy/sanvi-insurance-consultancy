@@ -17,6 +17,7 @@
     "firebase-admin": "^14.7.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
+    "node-cron": "^4.6.2",
     "xlsx": "^0.18.5"
   }
 }

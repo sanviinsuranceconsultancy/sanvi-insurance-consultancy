@@ -24,3 +24,5 @@ server/backups/
 .DS_Store
 Thumbs.db
 **/serviceAccountKey*.json
+server copy/
+server copy/backups/
