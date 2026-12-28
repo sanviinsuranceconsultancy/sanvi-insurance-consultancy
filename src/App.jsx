@@ -1800,16 +1800,7 @@ const filteredCustomers = customers.filter(customer =>
                     required
                   />
 
-                  <Field
-                    label="Password"
-                    type="password"
-                    value={employeeForm.password}
-                    onChange={v => setEmployeeForm({
-                      ...employeeForm,
-                      password: v
-                    })}
-                    required
-                  />
+                  
 
                 </div>
 
