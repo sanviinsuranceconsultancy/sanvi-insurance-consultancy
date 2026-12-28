@@ -148,7 +148,12 @@ async function verifyOwner(req, res, next) {
     })
   }
 }
-
+app.get('/api/health', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Sanvi Insurance Consultancy API is running'
+  })
+})
 app.get('/api/owner-check', verifyOwner, (req, res) => {
   res.json({
     success: true,
