@@ -8,7 +8,9 @@ const { initializeApp, cert } = require('firebase-admin/app')
 const { getFirestore, Timestamp } = require('firebase-admin/firestore')
 const { getAuth } = require('firebase-admin/auth')
 
-const serviceAccount = require('./serviceAccountKey.json')
+const serviceAccount = require(
+  process.env.FIREBASE_SERVICE_ACCOUNT_PATH || './serviceAccountKey.json.json'
+)
 
 initializeApp({
   credential: cert(serviceAccount)
