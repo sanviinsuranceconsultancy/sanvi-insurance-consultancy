@@ -25,6 +25,19 @@ import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell,
+  Legend
+} from 'recharts'
+import {
   ShieldCheck,
   LayoutDashboard,
   Users,
@@ -554,8 +567,62 @@ const [email, setEmail] = useState('')
     ),
     [policies]
   )
+// PREMIUM GROWTH CHART DATA
+const premiumGrowthData = useMemo(() => {
+  const today = new Date()
 
-  // Employee Performance Report
+  const months = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(
+      today.getFullYear(),
+      today.getMonth() - (5 - index),
+      1
+    )
+
+    return {
+      month: date.toLocaleString('en-IN', { month: 'short' }),
+      year: date.getFullYear(),
+      premium: 0
+    }
+  })
+
+  policies.forEach(policy => {
+    if (!policy.startDate) return
+
+    const date = new Date(policy.startDate)
+
+    if (isNaN(date.getTime())) return
+
+    const monthData = months.find(
+      item =>
+        item.month === date.toLocaleString('en-IN', { month: 'short' }) &&
+        item.year === date.getFullYear()
+    )
+
+    if (monthData) {
+      monthData.premium += Number(policy.premium || 0)
+    }
+  })
+
+  return months.map(item => ({
+    month: item.month,
+    premium: item.premium
+  }))
+}, [policies])
+// POLICY DISTRIBUTION CHART DATA
+const policyDistributionData = useMemo(() => {
+  const distribution = {}
+
+  policies.forEach(policy => {
+    const type = policy.type || 'Other'
+    distribution[type] = (distribution[type] || 0) + 1
+  })
+
+  return Object.entries(distribution).map(([name, value]) => ({
+    name,
+    value
+  }))
+}, [policies])  
+// Employee Performance Report
 const employeeReports = useMemo(() => {
   return employees.map(emp => {
     const empCustomers = customers.filter(
@@ -930,26 +997,46 @@ const filteredCustomers = customers.filter(customer =>
 
     <table>
       <thead>
-        <tr>
-          <th>Employee</th>
-          <th>Customers</th>
-          <th>Policies</th>
-          <th>Premium</th>
-          <th>Commission</th>
-        </tr>
-      </thead>
+  <tr>
+    <th>Employee</th>
+    <th>Customers</th>
+    <th>Policies</th>
+    <th>Premium</th>
+    <th>Commission</th>
+    <th>Monthly Premium</th>
+    <th>Monthly Target</th>
+    <th>Achievement</th>
+  </tr>
+</thead>
 
       <tbody>
         {employeeReports.map(emp => (
-          <tr key={emp.uid}>
-            <td>{emp.name}</td>
-            <td>{emp.customers}</td>
-            <td>{emp.policies}</td>
-            <td>₹{emp.premium.toLocaleString('en-IN')}</td>
-            <td>₹{emp.commission.toLocaleString('en-IN')}</td>
-          </tr>
-        ))}
-      </tbody>
+  <tr key={emp.uid}>
+    <td>{emp.name}</td>
+    <td>{emp.customers}</td>
+    <td>{emp.policies}</td>
+    <td>₹{emp.premium.toLocaleString('en-IN')}</td>
+    <td>₹{emp.commission.toLocaleString('en-IN')}</td>
+
+    <td>₹{emp.monthlyPremium.toLocaleString('en-IN')}</td>
+
+    <td>₹{emp.monthlyTarget.toLocaleString('en-IN')}</td>
+
+    <td>
+      <div className="achievement-info">
+        <strong>{emp.achievement.toFixed(1)}%</strong>
+
+        <div className="achievement-track">
+          <div
+            className="achievement-fill"
+            style={{ width: `${emp.achievement}%` }}
+          />
+        </div>
+      </div>
+    </td>
+  </tr>
+))}
+</tbody>
     </table>
 
     {employeeReports.length === 0 && (
@@ -1214,6 +1301,77 @@ const filteredCustomers = customers.filter(customer =>
     ))}
   </div>
 )}
+{/* PROFESSIONAL CHARTS */}
+<div className="charts-grid">
+
+  {/* PREMIUM GROWTH CHART */}
+  <div className="content-card chart-card">
+    <h3>Premium Growth</h3>
+    <p>Last 6 Months Premium Performance</p>
+
+    <ResponsiveContainer width="100%" height={280}>
+      <LineChart data={premiumGrowthData}>
+        <CartesianGrid strokeDasharray="3 3" />
+        <XAxis dataKey="month" />
+        <YAxis />
+        <Tooltip
+          formatter={value =>
+            '₹' + Number(value).toLocaleString('en-IN')
+          }
+        />
+        <Line
+          type="monotone"
+          dataKey="premium"
+          stroke="#2563eb"
+          strokeWidth={3}
+          dot={{ r: 5 }}
+          activeDot={{ r: 7 }}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  </div>
+
+  {/* POLICY DISTRIBUTION CHART */}
+  <div className="content-card chart-card">
+    <h3>Policy Distribution</h3>
+    <p>Policies by Insurance Type</p>
+
+    {policyDistributionData.length > 0 ? (
+      <ResponsiveContainer width="100%" height={280}>
+        <PieChart>
+          <Pie
+            data={policyDistributionData}
+            dataKey="value"
+            nameKey="name"
+            cx="50%"
+            cy="50%"
+            outerRadius={90}
+            label
+          >
+            {policyDistributionData.map((entry, index) => (
+              <Cell
+                key={entry.name}
+                fill={[
+                  '#2563eb',
+                  '#16a34a',
+                  '#f59e0b',
+                  '#9333ea',
+                  '#ef4444',
+                  '#0891b2'
+                ][index % 6]}
+              />
+            ))}
+          </Pie>
+          <Tooltip />
+          <Legend />
+        </PieChart>
+      </ResponsiveContainer>
+    ) : (
+      <p>No policy data available.</p>
+    )}
+  </div>
+
+</div>
 <div className="content-card">
   <h3>Recent Customers</h3>
               {customers.slice(0, 5).map(customer => (
