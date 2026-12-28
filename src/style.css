@@ -920,3 +920,9 @@ header {
   font-weight: 800 !important;
   letter-spacing: 0.5px;
 }
+.topbar h2 {
+  color: #000000 !important;
+  font-weight: 900 !important;
+  -webkit-text-stroke: 0.5px #000000;
+  text-shadow: 0 0 0.5px #000000;
+}
