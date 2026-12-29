@@ -847,55 +847,82 @@ const filteredCustomers = customers.filter(customer =>
   // Login Screen
   if (!user) {
     return (
-      <div className="login-page">
-        <form className="login-card" onSubmit={handleLogin}>
-          <ShieldCheck size={48} />
+      <div className="login-page login-page-premium">
+        <div className="login-shell">
 
-          <h1>Sanvi Insurance</h1>
-          <p>Consultancy Management System</p>
+                   {/* LEFT BRANDING PANEL */}
+          <div className="login-brand-panel">
+            <img
+              src="/sanvi-branding.webp"
+              alt="Sanvi Insurance Consultancy"
+              className="login-brand-image"
+            />
+          </div>
 
-          {error && <p className="error">{error}</p>}
-<Field
-  label="Email Address"
-  type="email"
-  value={email}
-  onChange={setEmail}
-  required
-/>
-          <div className="password-field">
-  <label>Password</label>
+          {/* RIGHT LOGIN PANEL */}
+          <form
+            className="login-card login-card-premium"
+            onSubmit={handleLogin}
+          >
+            <h1>Login to Your Account</h1>
+            <p>Access your dashboard and manage your policies</p>
 
-  <div className="password-input-wrap">
-    <input
-      type={showPassword ? 'text' : 'password'}
-      value={password}
-      onChange={e => setPassword(e.target.value)}
-      required
-    />
+            <div className="login-divider">
+              <span>✦</span>
+            </div>
 
-    <button
-      type="button"
-      className="password-toggle"
-      onClick={() => setShowPassword(!showPassword)}
-    >
-      {showPassword ? 'Hide' : 'Show'}
-    </button>
-  </div>
-</div>
+            {error && <p className="error">{error}</p>}
 
-<button className="primary" disabled={loading}>
-  Login
-</button>
+            <Field
+              label="Email Address"
+              type="email"
+              value={email}
+              onChange={setEmail}
+              required
+            />
 
-<button
-  type="button"
-  className="forgot-password"
-  onClick={handleForgotPassword}
->
-  Forgot Password?
-</button>
-          
-        </form>
+            <div className="password-field">
+              <label>Password</label>
+
+              <div className="password-input-wrap">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                />
+
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="forgot-password"
+              onClick={handleForgotPassword}
+            >
+              Forgot Password?
+            </button>
+
+            <button className="primary" disabled={loading}>
+              {loading ? 'Please wait...' : 'Login'}
+            </button>
+
+          </form>
+
+          {/* FOOTER */}
+          <div className="login-footer">
+            © 2026 Sanvi Insurance Consultancy. All rights reserved.
+            <span>Together for a Better Future</span>
+          </div>
+
+        </div>
       </div>
     )
   }
