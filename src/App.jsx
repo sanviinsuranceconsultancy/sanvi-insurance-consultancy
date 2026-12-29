@@ -1663,266 +1663,13 @@ const handleExportExcel = () => {
                     ))}
                   </tbody>
                 </table>
-
-                {employeeReports.length === 0 && (
-                  <p>No employee data available.</p>
-                )}
-              </div>
+                              </div>
             )}
 
-            {role === 'owner' && (
-              <div className="content-card reports-card">
-                <h3>Premium & Commission Report</h3>
-                <button
-                  className="primary"
-                  onClick={handleCreateBackup}
-                >
-                  Create Backup
-                </button>
 
-                {backupMessage && <p>{backupMessage}</p>}
+            
 
-                <hr />
-
-                <h3>Backup & Restore</h3>
-
-                <button
-                  className="primary"
-                  onClick={handleLoadBackups}
-                >
-                  Load Backup Files
-                </button>
-
-                <select
-                  value={selectedBackup}
-                  onChange={e => setSelectedBackup(e.target.value)}
-                >
-                  <option value="">Select Backup File</option>
-
-                  {backupFiles.map(file => (
-                    <option key={file} value={file}>
-                      {file}
-                    </option>
-                  ))}
-                </select>
-
-                <button
-                  className="danger"
-                  onClick={handleRestoreBackup}
-                  disabled={!selectedBackup}
-                >
-                  Restore Backup
-                </button>
-
-                {restoreMessage && <p>{restoreMessage}</p>}
-                <div className="form-grid">
-                  <label>
-                    Report Type
-                    <select
-                      value={reportType}
-                      onChange={e => setReportType(e.target.value)}
-                    >
-                      <option value="monthly">Monthly</option>
-                      <option value="yearly">Yearly</option>
-                      <option value="custom">Custom Date Range</option>
-                    </select>
-                  </label>
-
-                  {reportType !== 'custom' && (
-                    <label>
-                      Year
-                      <select
-                        value={reportYear}
-                        onChange={e => setReportYear(e.target.value)}
-                      >
-                        {Array.from({ length: 8 }, (_, i) =>
-                          new Date().getFullYear() - 5 + i
-                        ).map(year => (
-                          <option key={year} value={year}>
-                            {year}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-
-                  {reportType === 'monthly' && (
-                    <label>
-                      Month
-                      <select
-                        value={reportMonth}
-                        onChange={e => setReportMonth(e.target.value)}
-                      >
-                        {[
-                          'January', 'February', 'March', 'April',
-                          'May', 'June', 'July', 'August',
-                          'September', 'October', 'November', 'December'
-                        ].map((month, i) => (
-                          <option key={i} value={i + 1}>
-                            {month}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-
-                  {reportType === 'custom' && (
-                    <>
-                      <label>
-                        Start Date
-                        <input
-                          type="date"
-                          value={customStartDate}
-                          onChange={e => setCustomStartDate(e.target.value)}
-                        />
-                      </label>
-
-                      <label>
-                        End Date
-                        <input
-                          type="date"
-                          value={customEndDate}
-                          onChange={e => setCustomEndDate(e.target.value)}
-                        />
-                      </label>
-                    </>
-                  )}
-                </div>
-
-                {reportType === 'custom' &&
-                  customStartDate &&
-                  customEndDate &&
-                  customStartDate > customEndDate && (
-                    <p className="error">
-                      Start Date cannot be after End Date.
-                    </p>
-                  )}
-
-                <div className="stats-grid">
-                  <Stat
-                    icon={<FileText />}
-                    label="Report Policies"
-                    value={reportPolicies.length}
-                  />
-
-                  <Stat
-  icon={<IndianRupee />}
-  label="Report Premium"
-  value={'₹' + reportPremium.toLocaleString('en-IN')}
-/>
-
-<Stat
-  icon={<IndianRupee />}
-  label="Report Commission"
-  value={'₹' + reportCommission.toLocaleString('en-IN')}
-/>
-
-<Stat
-  icon={<FileText />}
-  label="Total Policies"
-  value={reportPolicies.length}
-/>
-<div style={{ marginTop: '20px' }}>
-  <button
-    className="btn-primary"
-    onClick={handleExportExcel}
-  >
-    Export to Excel
-  </button>
-</div>
-
-                </div>
-
-              </div>
-            )}
-
-            {role === 'owner' && (
-              <div className="content-card">
-                <h3>Employee-wise Detailed Report</h3>
-
-                {employeeReports.map(emp => (
-                  <div key={emp.uid} className="content-card">
-                    <h4>{emp.name}</h4>
-
-                    <div className="stats-grid">
-                      <Stat
-                        icon={<Users />}
-                        label="Total Customers"
-                        value={emp.customers}
-                      />
-
-                      <Stat
-                        icon={<FileText />}
-                        label="Total Policies"
-                        value={emp.policies}
-                      />
-
-                      <Stat
-                        icon={<IndianRupee />}
-                        label="Total Premium"
-                        value={'₹' + emp.premium.toLocaleString('en-IN')}
-                      />
-
-                      <Stat
-                        icon={<IndianRupee />}
-                        label="Total Commission"
-                        value={'₹' + emp.commission.toLocaleString('en-IN')}
-                      />
-                    </div>
-
-                    <h4>Policy Details</h4>
-
-                    <div className="content-card">
-                      <h4>Monthly Sales Target</h4>
-
-                      <p>
-                        Target: ₹{emp.monthlyTarget.toLocaleString('en-IN')}
-                      </p>
-
-                      <p>
-                        Achieved: ₹{emp.monthlyPremium.toLocaleString('en-IN')}
-                      </p>
-
-                      <p>
-                        Achievement: {emp.achievement.toFixed(1)}%
-                      </p>
-
-                      <p>
-                        Remaining: ₹{emp.remainingTarget.toLocaleString('en-IN')}
-                      </p>
-
-                      <h4>
-                        Status: {emp.monthlyPremium >= emp.monthlyTarget
-                          ? 'Target Achieved'
-                          : 'Target Pending'}
-                      </h4>
-                    </div>
-
-                    {policies
-                      .filter(policy => policy.assignedTo === emp.uid)
-                      .map(policy => (
-                        <div className="list-row" key={policy.id}>
-                          <div>
-                            <b>{policy.customerName}</b>
-                            <p>Policy No: {policy.policyNumber}</p>
-                            <p>Company: {policy.company}</p>
-                            <p>Start Date: {policy.startDate || '-'}</p>
-                          </div>
-
-                          <div>
-                            <p>Premium: ₹{Number(policy.premium || 0).toLocaleString('en-IN')}</p>
-                            <p>Commission: ₹{Number(policy.commission || 0).toLocaleString('en-IN')}</p>
-                          </div>
-                        </div>
-                      ))}
-
-                    {emp.policies === 0 && (
-                      <p>No policies available.</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+            
             {/* PROFESSIONAL CHARTS */}
             <div className="charts-grid">
 
@@ -2093,25 +1840,7 @@ const handleExportExcel = () => {
               </div>
 
             </div>
-            <div className="content-card">
-              <div className="content-card employee-reports-card">
-
-              </div>
-              <h3>Recent Customers</h3>
-              {customers.slice(0, 5).map(customer => (
-                <div className="list-row" key={customer.id}>
-                  <div>
-                    <b>{customer.name}</b>
-                    <p>{customer.mobile}</p>
-                  </div>
-                  <CheckCircle color="green" />
-                </div>
-              ))}
-
-              {customers.length === 0 && (
-                <p>No customers available.</p>
-              )}
-            </div>
+            
 <div className="content-card">
   <h3>Payment History</h3>
 
@@ -2714,7 +2443,93 @@ const handleExportExcel = () => {
           <h2>₹{Number(reportCommission || 0).toLocaleString('en-IN')}</h2>
         </div>
       </div>
+      <hr />
+      <hr />
 
+      <h2>Recent Customers</h2>
+
+      {customers.slice(0, 5).map(customer => (
+        <div className="list-row" key={customer.id}>
+          <div>
+            <b>{customer.name}</b>
+            <p>{customer.mobile}</p>
+          </div>
+          <CheckCircle color="green" />
+        </div>
+      ))}
+
+      {customers.length === 0 && (
+        <p>No customers available.</p>
+      )}
+      <h2>Employee-wise Detailed Report</h2>
+
+      {employeeReports.map(emp => (
+        <div key={emp.uid} className="content-card">
+          <h3>{emp.name}</h3>
+
+          <div className="stats-grid">
+            <Stat
+              icon={<Users />}
+              label="Total Customers"
+              value={emp.customers}
+            />
+
+            <Stat
+              icon={<FileText />}
+              label="Total Policies"
+              value={emp.policies}
+            />
+
+            <Stat
+              icon={<IndianRupee />}
+              label="Total Premium"
+              value={'₹' + emp.premium.toLocaleString('en-IN')}
+            />
+
+            <Stat
+              icon={<IndianRupee />}
+              label="Total Commission"
+              value={'₹' + emp.commission.toLocaleString('en-IN')}
+            />
+          </div>
+
+          <h4>Monthly Sales Target</h4>
+          <p>Target: ₹{emp.monthlyTarget.toLocaleString('en-IN')}</p>
+          <p>Achieved: ₹{emp.monthlyPremium.toLocaleString('en-IN')}</p>
+          <p>Achievement: {emp.achievement.toFixed(1)}%</p>
+          <p>Remaining: ₹{emp.remainingTarget.toLocaleString('en-IN')}</p>
+
+          <h4>
+            Status: {emp.monthlyPremium >= emp.monthlyTarget
+              ? 'Target Achieved'
+              : 'Target Pending'}
+          </h4>
+
+          <h4>Policy Details</h4>
+
+          {policies
+            .filter(policy => policy.assignedTo === emp.uid)
+            .map(policy => (
+              <div className="list-row" key={policy.id}>
+                <div>
+                  <b>{policy.customerName}</b>
+                  <p>Policy No: {policy.policyNumber}</p>
+                  <p>Company: {policy.company}</p>
+                  <p>Start Date: {policy.startDate || '-'}</p>
+                </div>
+
+                <div>
+                  <p>Premium: ₹{Number(policy.premium || 0).toLocaleString('en-IN')}</p>
+                  <p>Commission: ₹{Number(policy.commission || 0).toLocaleString('en-IN')}</p>
+                </div>
+              </div>
+            ))}
+
+          {emp.policies === 0 && (
+            <p>No policies available.</p>
+          )}
+        </div>
+      ))}
       <div className="report-actions">
         <button onClick={handleExportExcel}>
           Export Excel
@@ -2723,7 +2538,8 @@ const handleExportExcel = () => {
         <button onClick={downloadPDFReport}>
           Download PDF
         </button>
-      </div>
+            </div>
+
     </div>
   </section>
 )}
