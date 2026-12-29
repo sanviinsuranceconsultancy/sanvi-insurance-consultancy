@@ -178,6 +178,7 @@ const [targetInputs, setTargetInputs] = useState({})
       }
 
       try {
+        alert('Employee button clicked')
         const userDoc = await getDoc(
           doc(db, 'users', currentUser.uid)
         )
@@ -603,6 +604,7 @@ useEffect(() => {
   // Activate / Deactivate Employee
   // Activate / Deactivate Employee
 const handleEmployeeStatus = async emp => {
+  
   try {
     const currentUser = auth.currentUser
 
