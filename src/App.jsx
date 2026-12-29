@@ -29,6 +29,8 @@ import {
   ResponsiveContainer,
   LineChart,
   Line,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -144,7 +146,7 @@ export default function App() {
   const [policies, setPolicies] = useState([])
   const [payments, setPayments] = useState([])
   const [employees, setEmployees] = useState([])
-
+const [targetInputs, setTargetInputs] = useState({})
   const [customerForm, setCustomerForm] = useState(emptyCustomer)
   const [policyForm, setPolicyForm] = useState(emptyPolicy)
   const [employeeForm, setEmployeeForm] = useState(emptyEmployee)
@@ -248,37 +250,37 @@ export default function App() {
   }
 
   // Load Customers
-  useEffect(() => {
-    if (!user || !role) {
-      setCustomers([])
-      return
-    }
+useEffect(() => {
+  if (!user || !role) {
+    setCustomers([])
+    return
+  }
 
-    const customersRef = collection(db, 'customers')
+  const customersRef = collection(db, 'customers')
 
-    const customersQuery =
-      role === 'owner'
-        ? customersRef
-        : query(
+  const customersQuery =
+    role === 'owner'
+      ? customersRef
+      : query(
           customersRef,
           where('assignedTo', '==', user.uid)
         )
 
-    return onSnapshot(
-      customersQuery,
-      snap => {
-        const paymentData = snap.docs.map(d => ({
-          id: d.id,
-          ...d.data()
-        }))
+  return onSnapshot(
+    customersQuery,
+    snap => {
+      const customerData = snap.docs.map(d => ({
+        id: d.id,
+        ...d.data()
+      }))
 
-        console.log('PAYMENTS FROM FIREBASE:', paymentData)
+      console.log('CUSTOMERS FROM FIREBASE:', customerData)
 
-        setPayments(paymentData)
-      },
-      err => setError('Customers Error: ' + err.message)
-    )
-  }, [user, role])
+      setCustomers(customerData)
+    },
+    err => setError('Customers Error: ' + err.message)
+  )
+}, [user, role])
 
   // Load Policies
   useEffect(() => {
@@ -599,49 +601,48 @@ export default function App() {
   }
 
   // Activate / Deactivate Employee
-  const handleEmployeeStatus = async emp => {
-    try {
-      const currentUser = auth.currentUser
+  const handleUpdateEmployeeTarget = async emp => {
+  try {
+    const monthlyTarget = Number(
+      targetInputs[emp.uid] ?? emp.monthlyTarget ?? 100000
+    )
 
-      if (!currentUser) {
-        throw new Error('Please login again')
-      }
-
-      const token = await currentUser.getIdToken()
-
-      const response = await fetch(
-        `https://sanvi-insurance-consultancy.onrender.com/api/employees/${emp.uid}/status`,
-        {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            active: !emp.active
-          })
-        }
-      )
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Status update failed')
-      }
-
-      setEmployees(prev =>
-        prev.map(item =>
-          item.uid === emp.uid
-            ? { ...item, active: !emp.active }
-            : item
-        )
-      )
-
-      alert('Employee status updated successfully!')
-    } catch (err) {
-      alert(err.message)
+    if (!Number.isFinite(monthlyTarget) || monthlyTarget <= 0) {
+      alert('Please enter a valid monthly target')
+      return
     }
+
+    const currentUser = auth.currentUser
+    if (!currentUser) throw new Error('Please login again')
+
+    const token = await currentUser.getIdToken()
+
+    const response = await fetch(
+      `https://sanvi-insurance-consultancy.onrender.com/api/employees/${emp.uid}/target`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ monthlyTarget })
+      }
+    )
+
+    const data = await response.json()
+    if (!response.ok) throw new Error(data.error || 'Target update failed')
+
+    setEmployees(prev =>
+      prev.map(item =>
+        item.uid === emp.uid ? { ...item, monthlyTarget } : item
+      )
+    )
+
+    alert('Employee target updated successfully!')
+  } catch (err) {
+    alert(err.message)
   }
+}
 
   // Dashboard calculations
   const totalPremium = useMemo(
@@ -700,6 +701,45 @@ export default function App() {
       premium: item.premium
     }))
   }, [policies])
+  // MONTHLY PERFORMANCE COMPARISON DATA
+const monthlyPerformanceData = useMemo(() => {
+  const today = new Date()
+
+  const months = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(
+      today.getFullYear(),
+      today.getMonth() - (5 - index),
+      1
+    )
+
+    return {
+      month: date.toLocaleString('en-IN', { month: 'short' }),
+      year: date.getFullYear(),
+      premium: 0,
+      commission: 0
+    }
+  })
+
+  policies.forEach(policy => {
+    if (!policy.startDate) return
+
+    const date = new Date(policy.startDate)
+    if (isNaN(date.getTime())) return
+
+    const monthData = months.find(
+      item =>
+        item.month === date.toLocaleString('en-IN', { month: 'short' }) &&
+        item.year === date.getFullYear()
+    )
+
+    if (monthData) {
+      monthData.premium += Number(policy.premium || 0)
+      monthData.commission += Number(policy.commission || 0)
+    }
+  })
+
+  return months
+}, [policies])
   // POLICY DISTRIBUTION CHART DATA
   const policyDistributionData = useMemo(() => {
     const distribution = {}
@@ -741,7 +781,7 @@ export default function App() {
         0
       )
 
-      const monthlyTarget = 100000
+      const monthlyTarget = Number(emp.monthlyTarget || 100000)
 
       const achievement = Math.min(
         (monthlyPremium / monthlyTarget) * 100,
@@ -775,9 +815,68 @@ export default function App() {
       }
     })
   }, [employees, customers, policies])
-  // MONTHLY REPORT
-  const [reportType, setReportType] = useState('monthly')
+    // EMPLOYEE GRAPH DATA
+  const [dashboardDateFilter, setDashboardDateFilter] = useState('thisMonth')
+const [dashboardStartDate, setDashboardStartDate] = useState('')
+const [dashboardEndDate, setDashboardEndDate] = useState('')
+    // DASHBOARD FILTERED POLICIES
+const today = new Date()
+let startDate = new Date()
+let endDate = new Date()    
+const dashboardFilteredPolicies = useMemo(() => {
+ 
 
+  if (dashboardDateFilter === 'thisMonth') {
+    startDate = new Date(today.getFullYear(), today.getMonth(), 1)
+    endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+  } else if (dashboardDateFilter === 'lastMonth') {
+    startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1)
+    endDate = new Date(today.getFullYear(), today.getMonth(), 0)
+  } else if (dashboardDateFilter === 'thisYear') {
+    startDate = new Date(today.getFullYear(), 0, 1)
+    endDate = new Date(today.getFullYear(), 11, 31)
+  } else if (dashboardDateFilter === 'custom') {
+    if (!dashboardStartDate || !dashboardEndDate) return []
+
+    startDate = new Date(dashboardStartDate)
+    endDate = new Date(dashboardEndDate)
+  }
+
+  endDate.setHours(23, 59, 59, 999)
+
+  return policies.filter(policy => {
+    if (!policy.startDate) return false
+
+    const date = new Date(policy.startDate)
+
+    return (
+      !isNaN(date.getTime()) &&
+      date >= startDate &&
+      date <= endDate
+    )
+  })
+}, [
+  policies,
+  dashboardDateFilter,
+  dashboardStartDate,
+  dashboardEndDate
+])
+    const employeePremiumChartData = employeeReports.map(emp => ({
+    name: emp.name,
+    premium: emp.premium,
+    commission: emp.commission
+  }))
+
+  const employeeTargetChartData = employeeReports.map(emp => ({
+    name: emp.name,
+    target: emp.monthlyTarget,
+    achieved: emp.monthlyPremium
+  }))
+  // MONTHLY REPORT
+ 
+
+const [reportType, setReportType] = useState('monthly')
+// DASHBOARD DATE FILTER
   const [reportMonth, setReportMonth] = useState(
     new Date().getMonth() + 1
   )
@@ -826,6 +925,25 @@ export default function App() {
   const reportCommission = reportPolicies.reduce(
     (sum, p) => sum + Number(p.commission || 0), 0
   )
+  // EXPORT REPORT TO EXCEL
+const handleExportExcel = () => {
+  const excelData = reportPolicies.map((policy, index) => ({
+    'Sr No': index + 1,
+    'Customer Name': policy.customerName || '',
+    'Policy Number': policy.policyNumber || '',
+    'Company': policy.company || '',
+    'Start Date': policy.startDate || '',
+    'Premium': Number(policy.premium || 0),
+    'Commission': Number(policy.commission || 0)
+  }))
+
+  const worksheet = XLSX.utils.json_to_sheet(excelData)
+  const workbook = XLSX.utils.book_new()
+
+  XLSX.utils.book_append_sheet(workbook, worksheet, 'Insurance Report')
+
+  XLSX.writeFile(workbook, 'Sanvi_Insurance_Report.xlsx')
+}
   const handleCreateBackup = async () => {
     try {
       setBackupMessage('Backup creating...')
@@ -1098,6 +1216,38 @@ export default function App() {
           <section>
 
             <div className="page-heading">
+              {/* DASHBOARD DATE FILTER */}
+<div className="content-card">
+  <h3>Dashboard Date Filter</h3>
+
+  <select
+    value={dashboardDateFilter}
+    onChange={e => setDashboardDateFilter(e.target.value)}
+  >
+    <option value="thisMonth">This Month</option>
+    <option value="lastMonth">Last Month</option>
+    <option value="thisYear">This Year</option>
+    <option value="custom">Custom Date</option>
+  </select>
+
+  {dashboardDateFilter === 'custom' && (
+    <div className="form-grid">
+      <Field
+        label="Start Date"
+        type="date"
+        value={dashboardStartDate}
+        onChange={v => setDashboardStartDate(v)}
+      />
+
+      <Field
+        label="End Date"
+        type="date"
+        value={dashboardEndDate}
+        onChange={v => setDashboardEndDate(v)}
+      />
+    </div>
+  )}
+</div>
               <h2>Dashboard</h2>
               <p>Welcome to Sanvi Insurance Consultancy</p>
             </div>
@@ -1320,16 +1470,30 @@ export default function App() {
                   />
 
                   <Stat
-                    icon={<IndianRupee />}
-                    label="Report Premium"
-                    value={'₹' + reportPremium.toLocaleString('en-IN')}
-                  />
+  icon={<IndianRupee />}
+  label="Report Premium"
+  value={'₹' + reportPremium.toLocaleString('en-IN')}
+/>
 
-                  <Stat
-                    icon={<IndianRupee />}
-                    label="Report Commission"
-                    value={'₹' + reportCommission.toLocaleString('en-IN')}
-                  />
+<Stat
+  icon={<IndianRupee />}
+  label="Report Commission"
+  value={'₹' + reportCommission.toLocaleString('en-IN')}
+/>
+
+<Stat
+  icon={<FileText />}
+  label="Total Policies"
+  value={reportPolicies.length}
+/>
+<div style={{ marginTop: '20px' }}>
+  <button
+    className="btn-primary"
+    onClick={handleExportExcel}
+  >
+    Export to Excel
+  </button>
+</div>
 
                 </div>
 
@@ -1435,7 +1599,11 @@ export default function App() {
                   <LineChart data={premiumGrowthData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="month" />
-                    <YAxis />
+                    <YAxis
+  tickFormatter={value =>
+    '₹' + Number(value).toLocaleString('en-IN')
+  }
+/>
                     <Tooltip
                       formatter={value =>
                         '₹' + Number(value).toLocaleString('en-IN')
@@ -1452,7 +1620,140 @@ export default function App() {
                   </LineChart>
                 </ResponsiveContainer>
               </div>
+              {/* EMPLOYEE PREMIUM CHART */}
+              {role === 'owner' && (
+                <div className="content-card chart-card">
+                  <h3>Employee-wise Premium</h3>
+                  <p>Total premium generated by each employee</p>
 
+                  <ResponsiveContainer width="100%" height={280}>
+                    <BarChart data={employeePremiumChartData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis />
+                      <Tooltip
+                        formatter={value =>
+                          '₹' + Number(value).toLocaleString('en-IN')
+                        }
+                      />
+                      <Legend />
+                      <Bar
+                        dataKey="premium"
+                        name="Total Premium"
+                        fill="#087E8B"
+                        radius={[6, 6, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+                            {/* MONTHLY TARGET VS ACHIEVEMENT */}
+              {role === 'owner' && (
+                <div className="content-card chart-card">
+                  <h3>Monthly Target vs Achievement</h3>
+                  <p>Employee-wise monthly sales target comparison</p>
+
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={employeeTargetChartData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis
+  tickFormatter={value =>
+    '₹' + Number(value).toLocaleString('en-IN')
+  }
+/>
+                      <Tooltip
+                        formatter={value =>
+                          '₹' + Number(value).toLocaleString('en-IN')
+                        }
+                      />
+                      <Legend />
+                      <Bar
+                        dataKey="target"
+                        name="Monthly Target"
+                        fill="#D4A84F"
+                        radius={[6, 6, 0, 0]}
+                      />
+                      <Bar
+                        dataKey="achieved"
+                        name="Achieved Premium"
+                        fill="#087E8B"
+                        radius={[6, 6, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+                            {/* EMPLOYEE COMMISSION CHART */}
+              {role === 'owner' && (
+                <div className="content-card chart-card">
+                  <h3>Employee Commission</h3>
+                  <p>Total commission earned by each employee</p>
+
+                  <ResponsiveContainer width="100%" height={280}>
+                    <BarChart data={employeePremiumChartData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis
+  tickFormatter={value =>
+    '₹' + Number(value).toLocaleString('en-IN')
+  }
+/>
+                      <Tooltip
+                        formatter={value =>
+                          '₹' + Number(value).toLocaleString('en-IN')
+                        }
+                      />
+                      <Legend />
+                      <Bar
+                        dataKey="commission"
+                        name="Total Commission"
+                        fill="#D4A84F"
+                        radius={[6, 6, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+              {/* MONTHLY PERFORMANCE COMPARISON */}
+{role === 'owner' && (
+  <div className="content-card chart-card">
+    <h3>Monthly Performance Comparison</h3>
+    <p>Last 6 months premium and commission comparison</p>
+
+    <ResponsiveContainer width="100%" height={300}>
+      <BarChart data={monthlyPerformanceData}>
+        <CartesianGrid strokeDasharray="3 3" />
+        <XAxis dataKey="month" />
+        <YAxis
+  tickFormatter={value =>
+    '₹' + Number(value).toLocaleString('en-IN')
+  }
+/>
+        <Tooltip
+          formatter={value =>
+            '₹' + Number(value).toLocaleString('en-IN')
+          }
+        />
+        <Legend />
+
+        <Bar
+          dataKey="premium"
+          name="Total Premium"
+          fill="#087E8B"
+          radius={[6, 6, 0, 0]}
+        />
+
+        <Bar
+          dataKey="commission"
+          name="Total Commission"
+          fill="#D4A84F"
+          radius={[6, 6, 0, 0]}
+        />
+      </BarChart>
+    </ResponsiveContainer>
+  </div>
+)}
               {/* POLICY DISTRIBUTION CHART */}
               <div className="content-card chart-card">
                 <h3>Policy Distribution</h3>
@@ -1513,7 +1814,44 @@ export default function App() {
                 <p>No customers available.</p>
               )}
             </div>
+<div className="content-card">
+  <h3>Payment History</h3>
 
+  {payments.length > 0 ? (
+    <table>
+      <thead>
+        <tr>
+          <th>Customer Name</th>
+          <th>Amount</th>
+          <th>Payment Date</th>
+          <th>Payment Mode</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {[...payments]
+          .sort((a, b) =>
+            (b.paymentDate || '').localeCompare(a.paymentDate || '')
+          )
+          .slice(0, 10)
+          .map(payment => (
+            <tr key={payment.id}>
+              <td>{payment.customerName || '-'}</td>
+              <td>
+                ₹{Number(payment.amount || 0).toLocaleString('en-IN')}
+              </td>
+              <td>{payment.paymentDate || '-'}</td>
+              <td>{payment.paymentMode || '-'}</td>
+              <td>{payment.notes || '-'}</td>
+            </tr>
+          ))}
+      </tbody>
+    </table>
+  ) : (
+    <p>No payments available.</p>
+  )}
+</div>
           </section>
         )}
 
@@ -1541,7 +1879,7 @@ export default function App() {
             </div>
 
             {showCustomerForm && (
-              <form className="policy-form" onSubmit={saveCustomer}>
+              <form className="customer-form" onSubmit={saveCustomer}>
 
                 <h3>
                   {editingCustomer ? 'Edit Customer' : 'New Customer'}
@@ -1636,7 +1974,10 @@ export default function App() {
 
                     <button
                       type="button"
-                      onClick={() => setSelectedCustomer(customer)}
+                      onClick={() => {
+  setSelectedCustomer(customer)
+  setActiveView('policies')
+}}
                       style={{
                         background: '#b8860b',
                         color: '#fff',
@@ -2066,7 +2407,28 @@ export default function App() {
                   <p>
                     Status: {emp.active ? 'Active' : 'Inactive'}
                   </p>
+<p>
+  Monthly Target: ₹{Number(emp.monthlyTarget || 100000).toLocaleString('en-IN')}
+</p>
 
+<Field
+  label="Change Monthly Target (₹)"
+  type="number"
+  value={targetInputs[emp.uid] ?? String(emp.monthlyTarget || 100000)}
+  onChange={v =>
+    setTargetInputs(prev => ({
+      ...prev,
+      [emp.uid]: v
+    }))
+  }
+/>
+
+<button
+  className="primary"
+  onClick={() => handleUpdateEmployeeTarget(emp)}
+>
+  Save Target
+</button>
                   <button
                     className={emp.active ? 'danger' : 'primary'}
                     onClick={() => handleEmployeeStatus(emp)}
