@@ -810,14 +810,28 @@ pdf.text('Sanvi Insurance Consultancy', 162, 233, {
       return
     }
 
-    if (
-      !employeeForm.name ||
-      !employeeForm.email ||
-      !employeeForm.password
-    ) {
-      alert('Please fill all required fields')
-      return
-    }
+    const missingFields = []
+
+if (!employeeForm.name?.trim()) {
+  missingFields.push('Employee Name')
+}
+
+if (!employeeForm.email?.trim()) {
+  missingFields.push('Email Address')
+}
+
+if (!employeeForm.mobile?.trim()) {
+  missingFields.push('Mobile Number')
+}
+
+if (!employeeForm.password) {
+  missingFields.push('Password')
+}
+
+if (missingFields.length > 0) {
+  alert('Please fill: ' + missingFields.join(', '))
+  return
+}
 
     try {
       setSaving(true)
@@ -1236,7 +1250,37 @@ const [reportType, setReportType] = useState('monthly')
 
     return false
   })
+// EMPLOYEE MONTH-WISE PERFORMANCE
+const employeeReportRows = employeeReports.map(emp => {
+  const selectedMonthPolicies = policies.filter(p => {
+    if (p.assignedTo !== emp.uid || !p.startDate) return false
 
+    const date = new Date(p.startDate)
+
+    return (
+      date.getMonth() + 1 === Number(reportMonth) &&
+      date.getFullYear() === Number(reportYear)
+    )
+  })
+
+  const monthlyPremium = selectedMonthPolicies.reduce(
+    (sum, p) => sum + Number(p.premium || 0),
+    0
+  )
+
+  const monthlyTarget = Number(emp.monthlyTarget || 100000)
+
+  const achievement = monthlyTarget > 0
+    ? (monthlyPremium / monthlyTarget) * 100
+    : 0
+
+  return {
+    ...emp,
+    monthlyPremium,
+    achievement,
+    remainingTarget: Math.max(monthlyTarget - monthlyPremium, 0)
+  }
+})
   const reportPremium = reportPolicies.reduce(
     (sum, p) => sum + Number(p.premium || 0), 0
   )
@@ -1389,53 +1433,48 @@ const handleExportExcel = () => {
             {error && <p className="error">{error}</p>}
 
             <Field
-              label="Email Address"
-              type="email"
-              value={email}
-              onChange={setEmail}
-              required
-            />
+  label="Email Address"
+  type="email"
+  value={email}
+  onChange={setEmail}
+  required
+/>
 
-            <div className="password-field">
-              <label>Password</label>
+<div className="password-field">
+  <label>Password</label>
 
-              <div className="password-input-wrap">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  required
-                />
+  <div className="password-input-wrap">
+    <input
+      type={showPassword ? 'text' : 'password'}
+      value={password}
+      onChange={e => setPassword(e.target.value)}
+      required
+    />
 
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? 'Hide' : 'Show'}
-                </button>
-              </div>
-            </div>
+    <button
+      type="button"
+      className="password-toggle"
+      onClick={() => setShowPassword(!showPassword)}
+    >
+      {showPassword ? 'Hide' : 'Show'}
+    </button>
+  </div>
+</div>
+            
 
-            <button
-              type="button"
-              className="forgot-password"
-              onClick={handleForgotPassword}
-            >
-              Forgot Password?
-            </button>
+            
+<button className="primary" disabled={loading}>
+  {loading ? 'Please wait...' : 'Login'}
+</button>
 
-            <button className="primary" disabled={loading}>
-              {loading ? 'Please wait...' : 'Login'}
-            </button>
+</form>
 
-          </form>
+{/* FOOTER */}
+<div className="login-footer">
+  © 2026 Sanvi Insurance Consultancy. All rights reserved.
+  <span>Together for a Better Future</span>
+</div>
 
-          {/* FOOTER */}
-          <div className="login-footer">
-            © 2026 Sanvi Insurance Consultancy. All rights reserved.
-            <span>Together for a Better Future</span>
-          </div>
 
         </div>
       </div>
@@ -1616,55 +1655,6 @@ const handleExportExcel = () => {
 
             </div>
 
-            {role === 'owner' && (
-              <div className="content-card">
-                <h3>Employee Performance Report</h3>
-
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Employee</th>
-                      <th>Customers</th>
-                      <th>Policies</th>
-                      <th>Premium</th>
-                      <th>Commission</th>
-                      <th>Monthly Premium</th>
-                      <th>Monthly Target</th>
-                      <th>Achievement</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {employeeReports.map(emp => (
-                      <tr key={emp.uid}>
-                        <td>{emp.name}</td>
-                        <td>{emp.customers}</td>
-                        <td>{emp.policies}</td>
-                        <td>₹{emp.premium.toLocaleString('en-IN')}</td>
-                        <td>₹{emp.commission.toLocaleString('en-IN')}</td>
-
-                        <td>₹{emp.monthlyPremium.toLocaleString('en-IN')}</td>
-
-                        <td>₹{emp.monthlyTarget.toLocaleString('en-IN')}</td>
-
-                        <td>
-                          <div className="achievement-info">
-                            <strong>{emp.achievement.toFixed(1)}%</strong>
-
-                            <div className="achievement-track">
-                              <div
-                                className="achievement-fill"
-                                style={{ width: `${emp.achievement}%` }}
-                              />
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                              </div>
-            )}
 
 
             
@@ -2366,7 +2356,51 @@ const handleExportExcel = () => {
   <section className="content-section">
     <div className="content-card reports-card">
       <h2>Premium & Commission Report</h2>
+{role === 'owner' && (
+  <div className="content-card">
+    <h3>Employee Performance Report</h3>
 
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Customers</th>
+          <th>Policies</th>
+          <th>Premium</th>
+          <th>Commission</th>
+          <th>Monthly Premium</th>
+          <th>Monthly Target</th>
+          <th>Achievement</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {employeeReportRows.map(emp => (
+          <tr key={emp.uid}>
+            <td>{emp.name}</td>
+            <td>{emp.customers}</td>
+            <td>{emp.policies}</td>
+            <td>₹{emp.premium.toLocaleString('en-IN')}</td>
+            <td>₹{emp.commission.toLocaleString('en-IN')}</td>
+            <td>₹{emp.monthlyPremium.toLocaleString('en-IN')}</td>
+            <td>₹{emp.monthlyTarget.toLocaleString('en-IN')}</td>
+            <td>
+              <div className="achievement-info">
+                <strong>{emp.achievement.toFixed(1)}%</strong>
+                <div className="achievement-track">
+                  <div
+                    className="achievement-fill"
+                    style={{ width: `${emp.achievement}%` }}
+                  />
+                </div>
+              </div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
       <div className="report-filters">
         <label>Report Type</label>
         <select
@@ -2446,6 +2480,7 @@ const handleExportExcel = () => {
       <hr />
       <hr />
 
+      
       <h2>Recent Customers</h2>
 
       {customers.slice(0, 5).map(customer => (
@@ -2463,7 +2498,7 @@ const handleExportExcel = () => {
       )}
       <h2>Employee-wise Detailed Report</h2>
 
-      {employeeReports.map(emp => (
+      {employeeReportRows.map(emp => (
         <div key={emp.uid} className="content-card">
           <h3>{emp.name}</h3>
 
@@ -2623,13 +2658,13 @@ const handleExportExcel = () => {
                   />
 
                   <Field
-                    label="Mobile Number"
-                    value={employeeForm.mobile}
-                    onChange={v => setEmployeeForm({
-                      ...employeeForm,
-                      mobile: v
-                    })}
-                  />
+  label="Mobile Number"
+  value={employeeForm.mobile}
+  onChange={v => setEmployeeForm({
+    ...employeeForm,
+    mobile: v
+  })}
+/>
 
                   <Field
                     label="Email Address"
@@ -2641,7 +2676,16 @@ const handleExportExcel = () => {
                     })}
                     required
                   />
-
+<Field
+  label="Password"
+  type="password"
+  value={employeeForm.password}
+  onChange={v => setEmployeeForm({
+    ...employeeForm,
+    password: v
+  })}
+  required
+/>
 
 
                 </div>
@@ -2680,7 +2724,16 @@ const handleExportExcel = () => {
     }))
   }
 />
-
+<Field
+  label="Password"
+  type="password"
+  value={employeeForm.password}
+  onChange={v => setEmployeeForm({
+    ...employeeForm,
+    password: v
+  })}
+  required
+/>
 <button
   className="primary"
   onClick={() => handleUpdateEmployeeTarget(emp)}
