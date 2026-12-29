@@ -80,68 +80,69 @@ const emptyEmployee = {
 
 export default function App() {
   const downloadExcelReport = () => {
-  const data = reportPolicies.map(policy => ({
-    Customer: policy.customerName,
-    PolicyNumber: policy.policyNumber,
-    Company: policy.company,
-    Premium: Number(policy.premium || 0),
-    Commission: Number(policy.commission || 0),
-    StartDate: policy.startDate || ''
-  }))
+    const data = reportPolicies.map(policy => ({
+      Customer: policy.customerName,
+      PolicyNumber: policy.policyNumber,
+      Company: policy.company,
+      Premium: Number(policy.premium || 0),
+      Commission: Number(policy.commission || 0),
+      StartDate: policy.startDate || ''
+    }))
 
-  const worksheet = XLSX.utils.json_to_sheet(data)
-  const workbook = XLSX.utils.book_new()
+    const worksheet = XLSX.utils.json_to_sheet(data)
+    const workbook = XLSX.utils.book_new()
 
-  XLSX.utils.book_append_sheet(
-    workbook,
-    worksheet,
-    'Premium Report'
-  )
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      'Premium Report'
+    )
 
-  XLSX.writeFile(workbook, 'Sanvi_Premium_Report.xlsx')
-}
- const downloadPDFReport = () => {
-  const pdf = new jsPDF()
+    XLSX.writeFile(workbook, 'Sanvi_Premium_Report.xlsx')
+  }
+  const downloadPDFReport = () => {
+    const pdf = new jsPDF()
 
-  pdf.text('Sanvi Insurance Consultancy', 14, 15)
-  pdf.text('Premium & Commission Report', 14, 25)
+    pdf.text('Sanvi Insurance Consultancy', 14, 15)
+    pdf.text('Premium & Commission Report', 14, 25)
 
-  autoTable(pdf, {
-    startY: 35,
-    head: [[
-      'Customer',
-      'Policy No',
-      'Company',
-      'Premium',
-      'Commission'
-    ]],
-    body: reportPolicies.map(policy => [
-      policy.customerName || '',
-      policy.policyNumber || '',
-      policy.company || '',
-      Number(policy.premium || 0),
-      Number(policy.commission || 0)
-    ])
-  })
+    autoTable(pdf, {
+      startY: 35,
+      head: [[
+        'Customer',
+        'Policy No',
+        'Company',
+        'Premium',
+        'Commission'
+      ]],
+      body: reportPolicies.map(policy => [
+        policy.customerName || '',
+        policy.policyNumber || '',
+        policy.company || '',
+        Number(policy.premium || 0),
+        Number(policy.commission || 0)
+      ])
+    })
 
-  pdf.save('Sanvi_Premium_Report.pdf')
-}
-const [user, setUser] = useState(null)
+    pdf.save('Sanvi_Premium_Report.pdf')
+  }
+  const [user, setUser] = useState(null)
   const [role, setRole] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-const [backupMessage, setBackupMessage] = useState('')
-const [backupFiles, setBackupFiles] = useState([])
-const [restoreMessage, setRestoreMessage] = useState('')
-const [selectedBackup, setSelectedBackup] = useState('')
-const [email, setEmail] = useState('')
+  const [backupMessage, setBackupMessage] = useState('')
+  const [backupFiles, setBackupFiles] = useState([])
+  const [restoreMessage, setRestoreMessage] = useState('')
+  const [selectedBackup, setSelectedBackup] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-const [showPassword, setShowPassword] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const [activeView, setActiveView] = useState('dashboard')
 
   const [customers, setCustomers] = useState([])
   const [policies, setPolicies] = useState([])
+  const [payments, setPayments] = useState([])
   const [employees, setEmployees] = useState([])
 
   const [customerForm, setCustomerForm] = useState(emptyCustomer)
@@ -149,6 +150,13 @@ const [showPassword, setShowPassword] = useState(false)
   const [employeeForm, setEmployeeForm] = useState(emptyEmployee)
 
   const [editingCustomer, setEditingCustomer] = useState(null)
+  const [selectedCustomer, setSelectedCustomer] = useState(null)
+  const [paymentForm, setPaymentForm] = useState({
+    amount: '',
+    paymentDate: '',
+    paymentMode: 'Cash',
+    notes: ''
+  })
   const [showCustomerForm, setShowCustomerForm] = useState(false)
   const [showPolicyForm, setShowPolicyForm] = useState(false)
   const [showEmployeeForm, setShowEmployeeForm] = useState(false)
@@ -252,19 +260,21 @@ const [showPassword, setShowPassword] = useState(false)
       role === 'owner'
         ? customersRef
         : query(
-            customersRef,
-            where('assignedTo', '==', user.uid)
-          )
+          customersRef,
+          where('assignedTo', '==', user.uid)
+        )
 
     return onSnapshot(
       customersQuery,
       snap => {
-        setCustomers(
-          snap.docs.map(d => ({
-            id: d.id,
-            ...d.data()
-          }))
-        )
+        const paymentData = snap.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }))
+
+        console.log('PAYMENTS FROM FIREBASE:', paymentData)
+
+        setPayments(paymentData)
       },
       err => setError('Customers Error: ' + err.message)
     )
@@ -283,9 +293,9 @@ const [showPassword, setShowPassword] = useState(false)
       role === 'owner'
         ? policiesRef
         : query(
-            policiesRef,
-            where('assignedTo', '==', user.uid)
-          )
+          policiesRef,
+          where('assignedTo', '==', user.uid)
+        )
 
     return onSnapshot(
       policiesQuery,
@@ -300,7 +310,36 @@ const [showPassword, setShowPassword] = useState(false)
       err => setError('Policies Error: ' + err.message)
     )
   }, [user, role])
+  // Load Payments
+  useEffect(() => {
+    if (!user || !role) {
+      setPayments([])
+      return
+    }
 
+    const paymentsRef = collection(db, 'payments')
+
+    const paymentsQuery =
+      role === 'owner'
+        ? paymentsRef
+        : query(
+          paymentsRef,
+          where('assignedTo', '==', user.uid)
+        )
+
+    return onSnapshot(
+      paymentsQuery,
+      snap => {
+        setPayments(
+          snap.docs.map(d => ({
+            id: d.id,
+            ...d.data()
+          }))
+        )
+      },
+      err => setError('Payments Error: ' + err.message)
+    )
+  }, [user, role])
   // Load Employees - Owner only
   useEffect(() => {
     if (!user || role !== 'owner') {
@@ -403,7 +442,46 @@ const [showPassword, setShowPassword] = useState(false)
       alert(err.message)
     }
   }
+  // Save Customer Payment
+  const savePayment = async e => {
+    e.preventDefault()
 
+    if (!user || !selectedCustomer) return
+
+    if (Number(paymentForm.amount) <= 0) {
+      alert('Please enter a valid payment amount.')
+      return
+    }
+
+    try {
+      setSaving(true)
+
+      await addDoc(collection(db, 'payments'), {
+        customerId: selectedCustomer.id,
+        customerName: selectedCustomer.name,
+        amount: Number(paymentForm.amount),
+        paymentDate: paymentForm.paymentDate,
+        paymentMode: paymentForm.paymentMode,
+        notes: paymentForm.notes,
+        createdAt: serverTimestamp(),
+        createdBy: user.uid,
+        assignedTo: selectedCustomer.assignedTo || user.uid
+      })
+
+      setPaymentForm({
+        amount: '',
+        paymentDate: '',
+        paymentMode: 'Cash',
+        notes: ''
+      })
+
+      alert('Payment saved successfully!')
+    } catch (err) {
+      alert('Payment Error: ' + err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
   // Save Policy
   const savePolicy = async e => {
     e.preventDefault()
@@ -581,250 +659,250 @@ const [showPassword, setShowPassword] = useState(false)
     ),
     [policies]
   )
-// PREMIUM GROWTH CHART DATA
-const premiumGrowthData = useMemo(() => {
-  const today = new Date()
+  // PREMIUM GROWTH CHART DATA
+  const premiumGrowthData = useMemo(() => {
+    const today = new Date()
 
-  const months = Array.from({ length: 6 }, (_, index) => {
-    const date = new Date(
-      today.getFullYear(),
-      today.getMonth() - (5 - index),
-      1
-    )
+    const months = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(
+        today.getFullYear(),
+        today.getMonth() - (5 - index),
+        1
+      )
 
-    return {
-      month: date.toLocaleString('en-IN', { month: 'short' }),
-      year: date.getFullYear(),
-      premium: 0
-    }
-  })
-
-  policies.forEach(policy => {
-    if (!policy.startDate) return
-
-    const date = new Date(policy.startDate)
-
-    if (isNaN(date.getTime())) return
-
-    const monthData = months.find(
-      item =>
-        item.month === date.toLocaleString('en-IN', { month: 'short' }) &&
-        item.year === date.getFullYear()
-    )
-
-    if (monthData) {
-      monthData.premium += Number(policy.premium || 0)
-    }
-  })
-
-  return months.map(item => ({
-    month: item.month,
-    premium: item.premium
-  }))
-}, [policies])
-// POLICY DISTRIBUTION CHART DATA
-const policyDistributionData = useMemo(() => {
-  const distribution = {}
-
-  policies.forEach(policy => {
-    const type = policy.type || 'Other'
-    distribution[type] = (distribution[type] || 0) + 1
-  })
-
-  return Object.entries(distribution).map(([name, value]) => ({
-    name,
-    value
-  }))
-}, [policies])  
-// Employee Performance Report
-const employeeReports = useMemo(() => {
-  return employees.map(emp => {
-    const empCustomers = customers.filter(
-      c => c.assignedTo === emp.uid
-    )
-
-    const empPolicies = policies.filter(
-      p => p.assignedTo === emp.uid
-    )
-const currentMonthPolicies = empPolicies.filter(p => {
-  if (!p.startDate) return false
-
-  const date = new Date(p.startDate)
-  const today = new Date()
-
-  return (
-    date.getMonth() === today.getMonth() &&
-    date.getFullYear() === today.getFullYear()
-  )
-})
-
-const monthlyPremium = currentMonthPolicies.reduce(
-  (sum, p) => sum + Number(p.premium || 0),
-  0
-)
-
-const monthlyTarget = 100000
-
-const achievement = Math.min(
-  (monthlyPremium / monthlyTarget) * 100,
-  100
-)
-
-const remainingTarget = Math.max(
-  monthlyTarget - monthlyPremium,
-  0
-)
-    return {
-  uid: emp.uid,
-  name: emp.name,
-  customers: empCustomers.length,
-  policies: empPolicies.length,
-
-  premium: empPolicies.reduce(
-    (sum, p) => sum + Number(p.premium || 0),
-    0
-  ),
-
-  commission: empPolicies.reduce(
-    (sum, p) => sum + Number(p.commission || 0),
-    0
-  ),
-
-  monthlyTarget: monthlyTarget,
-  monthlyPremium: monthlyPremium,
-  achievement: achievement,
-  remainingTarget: remainingTarget
-}
-  })
-}, [employees, customers, policies])
- // MONTHLY REPORT
-const [reportType, setReportType] = useState('monthly')
-
-const [reportMonth, setReportMonth] = useState(
-  new Date().getMonth() + 1
-)
-
-const [reportYear, setReportYear] = useState(
-  new Date().getFullYear()
-)
-
-const [customStartDate, setCustomStartDate] = useState('')
-const [customEndDate, setCustomEndDate] = useState('')
-
-const reportPolicies = policies.filter(policy => {
-  if (!policy.startDate) return false
-
-  const date = new Date(policy.startDate)
-
-  if (isNaN(date.getTime())) return false
-
-  if (reportType === 'monthly') {
-    return (
-      date.getMonth() + 1 === Number(reportMonth) &&
-      date.getFullYear() === Number(reportYear)
-    )
-  }
-
-  if (reportType === 'yearly') {
-    return date.getFullYear() === Number(reportYear)
-  }
-
-  if (reportType === 'custom') {
-    if (!customStartDate || !customEndDate) return false
-
-    return (
-      policy.startDate >= customStartDate &&
-      policy.startDate <= customEndDate
-    )
-  }
-
-  return false
-})
-
-const reportPremium = reportPolicies.reduce(
-  (sum, p) => sum + Number(p.premium || 0), 0
-)
-
-const reportCommission = reportPolicies.reduce(
-  (sum, p) => sum + Number(p.commission || 0), 0
-) 
-const handleCreateBackup = async () => {
-  try {
-    setBackupMessage('Backup creating...')
-    const token = await user.getIdToken()
-
-    const response = await fetch('https://sanvi-insurance-consultancy.onrender.com/api/backup', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
+      return {
+        month: date.toLocaleString('en-IN', { month: 'short' }),
+        year: date.getFullYear(),
+        premium: 0
       }
     })
 
-    const data = await response.json()
-    if (!response.ok) throw new Error(data.error || 'Backup failed')
+    policies.forEach(policy => {
+      if (!policy.startDate) return
 
-    setBackupMessage('Backup created successfully!')
-  } catch (err) {
-    setBackupMessage('Backup Error: ' + err.message)
-  }
-}
+      const date = new Date(policy.startDate)
 
-const handleLoadBackups = async () => {
-  try {
-    setRestoreMessage('Loading backup files...')
-    const token = await user.getIdToken()
+      if (isNaN(date.getTime())) return
 
-    const response = await fetch('https://sanvi-insurance-consultancy.onrender.com/api/backups', {
-      headers: { Authorization: `Bearer ${token}` }
+      const monthData = months.find(
+        item =>
+          item.month === date.toLocaleString('en-IN', { month: 'short' }) &&
+          item.year === date.getFullYear()
+      )
+
+      if (monthData) {
+        monthData.premium += Number(policy.premium || 0)
+      }
     })
 
-    const data = await response.json()
-    if (!response.ok) throw new Error(data.error || 'Loading backups failed')
+    return months.map(item => ({
+      month: item.month,
+      premium: item.premium
+    }))
+  }, [policies])
+  // POLICY DISTRIBUTION CHART DATA
+  const policyDistributionData = useMemo(() => {
+    const distribution = {}
 
-    setBackupFiles(data.backups || [])
-    setRestoreMessage('Backup files loaded successfully!')
-  } catch (err) {
-    setRestoreMessage('Backup Error: ' + err.message)
-  }
-}
+    policies.forEach(policy => {
+      const type = policy.type || 'Other'
+      distribution[type] = (distribution[type] || 0) + 1
+    })
 
-const handleRestoreBackup = async () => {
-  if (!selectedBackup) {
-    alert('Please select a backup file')
-    return
-  }
+    return Object.entries(distribution).map(([name, value]) => ({
+      name,
+      value
+    }))
+  }, [policies])
+  // Employee Performance Report
+  const employeeReports = useMemo(() => {
+    return employees.map(emp => {
+      const empCustomers = customers.filter(
+        c => c.assignedTo === emp.uid
+      )
 
-  const confirmed = window.confirm(
-    'Are you sure you want to restore this backup? Existing records will not be overwritten.'
+      const empPolicies = policies.filter(
+        p => p.assignedTo === emp.uid
+      )
+      const currentMonthPolicies = empPolicies.filter(p => {
+        if (!p.startDate) return false
+
+        const date = new Date(p.startDate)
+        const today = new Date()
+
+        return (
+          date.getMonth() === today.getMonth() &&
+          date.getFullYear() === today.getFullYear()
+        )
+      })
+
+      const monthlyPremium = currentMonthPolicies.reduce(
+        (sum, p) => sum + Number(p.premium || 0),
+        0
+      )
+
+      const monthlyTarget = 100000
+
+      const achievement = Math.min(
+        (monthlyPremium / monthlyTarget) * 100,
+        100
+      )
+
+      const remainingTarget = Math.max(
+        monthlyTarget - monthlyPremium,
+        0
+      )
+      return {
+        uid: emp.uid,
+        name: emp.name,
+        customers: empCustomers.length,
+        policies: empPolicies.length,
+
+        premium: empPolicies.reduce(
+          (sum, p) => sum + Number(p.premium || 0),
+          0
+        ),
+
+        commission: empPolicies.reduce(
+          (sum, p) => sum + Number(p.commission || 0),
+          0
+        ),
+
+        monthlyTarget: monthlyTarget,
+        monthlyPremium: monthlyPremium,
+        achievement: achievement,
+        remainingTarget: remainingTarget
+      }
+    })
+  }, [employees, customers, policies])
+  // MONTHLY REPORT
+  const [reportType, setReportType] = useState('monthly')
+
+  const [reportMonth, setReportMonth] = useState(
+    new Date().getMonth() + 1
   )
 
-  if (!confirmed) return
+  const [reportYear, setReportYear] = useState(
+    new Date().getFullYear()
+  )
 
-  try {
-    setRestoreMessage('Restoring backup...')
-    const token = await user.getIdToken()
+  const [customStartDate, setCustomStartDate] = useState('')
+  const [customEndDate, setCustomEndDate] = useState('')
 
-    const response = await fetch('https://sanvi-insurance-consultancy.onrender.com/api/restore', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ fileName: selectedBackup })
-    })
+  const reportPolicies = policies.filter(policy => {
+    if (!policy.startDate) return false
 
-    const data = await response.json()
-    if (!response.ok) throw new Error(data.error || 'Restore failed')
+    const date = new Date(policy.startDate)
 
-    setRestoreMessage(
-  `Restore successful! Customers: ${data.restoredCustomers}, Policies: ${data.restoredPolicies}, Employees: ${data.restoredEmployees}`
-)
-  } catch (err) {
-    setRestoreMessage('Restore Error: ' + err.message)
+    if (isNaN(date.getTime())) return false
+
+    if (reportType === 'monthly') {
+      return (
+        date.getMonth() + 1 === Number(reportMonth) &&
+        date.getFullYear() === Number(reportYear)
+      )
+    }
+
+    if (reportType === 'yearly') {
+      return date.getFullYear() === Number(reportYear)
+    }
+
+    if (reportType === 'custom') {
+      if (!customStartDate || !customEndDate) return false
+
+      return (
+        policy.startDate >= customStartDate &&
+        policy.startDate <= customEndDate
+      )
+    }
+
+    return false
+  })
+
+  const reportPremium = reportPolicies.reduce(
+    (sum, p) => sum + Number(p.premium || 0), 0
+  )
+
+  const reportCommission = reportPolicies.reduce(
+    (sum, p) => sum + Number(p.commission || 0), 0
+  )
+  const handleCreateBackup = async () => {
+    try {
+      setBackupMessage('Backup creating...')
+      const token = await user.getIdToken()
+
+      const response = await fetch('https://sanvi-insurance-consultancy.onrender.com/api/backup', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      })
+
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Backup failed')
+
+      setBackupMessage('Backup created successfully!')
+    } catch (err) {
+      setBackupMessage('Backup Error: ' + err.message)
+    }
   }
-}
-const filteredCustomers = customers.filter(customer =>
+
+  const handleLoadBackups = async () => {
+    try {
+      setRestoreMessage('Loading backup files...')
+      const token = await user.getIdToken()
+
+      const response = await fetch('https://sanvi-insurance-consultancy.onrender.com/api/backups', {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Loading backups failed')
+
+      setBackupFiles(data.backups || [])
+      setRestoreMessage('Backup files loaded successfully!')
+    } catch (err) {
+      setRestoreMessage('Backup Error: ' + err.message)
+    }
+  }
+
+  const handleRestoreBackup = async () => {
+    if (!selectedBackup) {
+      alert('Please select a backup file')
+      return
+    }
+
+    const confirmed = window.confirm(
+      'Are you sure you want to restore this backup? Existing records will not be overwritten.'
+    )
+
+    if (!confirmed) return
+
+    try {
+      setRestoreMessage('Restoring backup...')
+      const token = await user.getIdToken()
+
+      const response = await fetch('https://sanvi-insurance-consultancy.onrender.com/api/restore', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ fileName: selectedBackup })
+      })
+
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Restore failed')
+
+      setRestoreMessage(
+        `Restore successful! Customers: ${data.restoredCustomers}, Policies: ${data.restoredPolicies}, Employees: ${data.restoredEmployees}`
+      )
+    } catch (err) {
+      setRestoreMessage('Restore Error: ' + err.message)
+    }
+  }
+  const filteredCustomers = customers.filter(customer =>
     `${customer.name} ${customer.mobile} ${customer.email}`
       .toLowerCase()
       .includes(searchText.toLowerCase())
@@ -850,7 +928,7 @@ const filteredCustomers = customers.filter(customer =>
       <div className="login-page login-page-premium">
         <div className="login-shell">
 
-                   {/* LEFT BRANDING PANEL */}
+          {/* LEFT BRANDING PANEL */}
           <div className="login-brand-panel">
             <img
               src="/sanvi-branding.webp"
@@ -1052,392 +1130,375 @@ const filteredCustomers = customers.filter(customer =>
 
             </div>
 
-{role === 'owner' && (
-  <div className="content-card">
-    <h3>Employee Performance Report</h3>
+            {role === 'owner' && (
+              <div className="content-card">
+                <h3>Employee Performance Report</h3>
 
-    <table>
-      <thead>
-  <tr>
-    <th>Employee</th>
-    <th>Customers</th>
-    <th>Policies</th>
-    <th>Premium</th>
-    <th>Commission</th>
-    <th>Monthly Premium</th>
-    <th>Monthly Target</th>
-    <th>Achievement</th>
-  </tr>
-</thead>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Customers</th>
+                      <th>Policies</th>
+                      <th>Premium</th>
+                      <th>Commission</th>
+                      <th>Monthly Premium</th>
+                      <th>Monthly Target</th>
+                      <th>Achievement</th>
+                    </tr>
+                  </thead>
 
-      <tbody>
-        {employeeReports.map(emp => (
-  <tr key={emp.uid}>
-    <td>{emp.name}</td>
-    <td>{emp.customers}</td>
-    <td>{emp.policies}</td>
-    <td>₹{emp.premium.toLocaleString('en-IN')}</td>
-    <td>₹{emp.commission.toLocaleString('en-IN')}</td>
+                  <tbody>
+                    {employeeReports.map(emp => (
+                      <tr key={emp.uid}>
+                        <td>{emp.name}</td>
+                        <td>{emp.customers}</td>
+                        <td>{emp.policies}</td>
+                        <td>₹{emp.premium.toLocaleString('en-IN')}</td>
+                        <td>₹{emp.commission.toLocaleString('en-IN')}</td>
 
-    <td>₹{emp.monthlyPremium.toLocaleString('en-IN')}</td>
+                        <td>₹{emp.monthlyPremium.toLocaleString('en-IN')}</td>
 
-    <td>₹{emp.monthlyTarget.toLocaleString('en-IN')}</td>
+                        <td>₹{emp.monthlyTarget.toLocaleString('en-IN')}</td>
 
-    <td>
-      <div className="achievement-info">
-        <strong>{emp.achievement.toFixed(1)}%</strong>
+                        <td>
+                          <div className="achievement-info">
+                            <strong>{emp.achievement.toFixed(1)}%</strong>
 
-        <div className="achievement-track">
-          <div
-            className="achievement-fill"
-            style={{ width: `${emp.achievement}%` }}
-          />
-        </div>
-      </div>
-    </td>
-  </tr>
-))}
-</tbody>
-    </table>
+                            <div className="achievement-track">
+                              <div
+                                className="achievement-fill"
+                                style={{ width: `${emp.achievement}%` }}
+                              />
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
 
-    {employeeReports.length === 0 && (
-      <p>No employee data available.</p>
-    )}
-  </div>
-)}
+                {employeeReports.length === 0 && (
+                  <p>No employee data available.</p>
+                )}
+              </div>
+            )}
 
-{role === 'owner' && (
-  <div className="content-card reports-card">
-    <h3>Premium & Commission Report</h3>
-<button
-  className="primary"
-  onClick={handleCreateBackup}
->
-  Create Backup
-</button>
+            {role === 'owner' && (
+              <div className="content-card reports-card">
+                <h3>Premium & Commission Report</h3>
+                <button
+                  className="primary"
+                  onClick={handleCreateBackup}
+                >
+                  Create Backup
+                </button>
 
-{backupMessage && <p>{backupMessage}</p>}
+                {backupMessage && <p>{backupMessage}</p>}
 
-<hr />
+                <hr />
 
-<h3>Backup & Restore</h3>
+                <h3>Backup & Restore</h3>
 
-<button
-  className="primary"
-  onClick={handleLoadBackups}
->
-  Load Backup Files
-</button>
+                <button
+                  className="primary"
+                  onClick={handleLoadBackups}
+                >
+                  Load Backup Files
+                </button>
 
-<select
-  value={selectedBackup}
-  onChange={e => setSelectedBackup(e.target.value)}
->
-  <option value="">Select Backup File</option>
+                <select
+                  value={selectedBackup}
+                  onChange={e => setSelectedBackup(e.target.value)}
+                >
+                  <option value="">Select Backup File</option>
 
-  {backupFiles.map(file => (
-    <option key={file} value={file}>
-      {file}
-    </option>
-  ))}
-</select>
+                  {backupFiles.map(file => (
+                    <option key={file} value={file}>
+                      {file}
+                    </option>
+                  ))}
+                </select>
 
-<button
-  className="danger"
-  onClick={handleRestoreBackup}
-  disabled={!selectedBackup}
->
-  Restore Backup
-</button>
+                <button
+                  className="danger"
+                  onClick={handleRestoreBackup}
+                  disabled={!selectedBackup}
+                >
+                  Restore Backup
+                </button>
 
-{restoreMessage && <p>{restoreMessage}</p>}
-    <div className="form-grid">
-      <label>
-        Report Type
-        <select
-          value={reportType}
-          onChange={e => setReportType(e.target.value)}
-        >
-          <option value="monthly">Monthly</option>
-          <option value="yearly">Yearly</option>
-          <option value="custom">Custom Date Range</option>
-        </select>
-      </label>
+                {restoreMessage && <p>{restoreMessage}</p>}
+                <div className="form-grid">
+                  <label>
+                    Report Type
+                    <select
+                      value={reportType}
+                      onChange={e => setReportType(e.target.value)}
+                    >
+                      <option value="monthly">Monthly</option>
+                      <option value="yearly">Yearly</option>
+                      <option value="custom">Custom Date Range</option>
+                    </select>
+                  </label>
 
-      {reportType !== 'custom' && (
-        <label>
-          Year
-          <select
-            value={reportYear}
-            onChange={e => setReportYear(e.target.value)}
-          >
-            {Array.from({ length: 8 }, (_, i) =>
-              new Date().getFullYear() - 5 + i
-            ).map(year => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+                  {reportType !== 'custom' && (
+                    <label>
+                      Year
+                      <select
+                        value={reportYear}
+                        onChange={e => setReportYear(e.target.value)}
+                      >
+                        {Array.from({ length: 8 }, (_, i) =>
+                          new Date().getFullYear() - 5 + i
+                        ).map(year => (
+                          <option key={year} value={year}>
+                            {year}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
 
-      {reportType === 'monthly' && (
-        <label>
-          Month
-          <select
-            value={reportMonth}
-            onChange={e => setReportMonth(e.target.value)}
-          >
-            {[
-              'January', 'February', 'March', 'April',
-              'May', 'June', 'July', 'August',
-              'September', 'October', 'November', 'December'
-            ].map((month, i) => (
-              <option key={i} value={i + 1}>
-                {month}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+                  {reportType === 'monthly' && (
+                    <label>
+                      Month
+                      <select
+                        value={reportMonth}
+                        onChange={e => setReportMonth(e.target.value)}
+                      >
+                        {[
+                          'January', 'February', 'March', 'April',
+                          'May', 'June', 'July', 'August',
+                          'September', 'October', 'November', 'December'
+                        ].map((month, i) => (
+                          <option key={i} value={i + 1}>
+                            {month}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
 
-      {reportType === 'custom' && (
-        <>
-          <label>
-            Start Date
-            <input
-              type="date"
-              value={customStartDate}
-              onChange={e => setCustomStartDate(e.target.value)}
-            />
-          </label>
+                  {reportType === 'custom' && (
+                    <>
+                      <label>
+                        Start Date
+                        <input
+                          type="date"
+                          value={customStartDate}
+                          onChange={e => setCustomStartDate(e.target.value)}
+                        />
+                      </label>
 
-          <label>
-            End Date
-            <input
-              type="date"
-              value={customEndDate}
-              onChange={e => setCustomEndDate(e.target.value)}
-            />
-          </label>
-        </>
-      )}
-    </div>
+                      <label>
+                        End Date
+                        <input
+                          type="date"
+                          value={customEndDate}
+                          onChange={e => setCustomEndDate(e.target.value)}
+                        />
+                      </label>
+                    </>
+                  )}
+                </div>
 
-    {reportType === 'custom' &&
-      customStartDate &&
-      customEndDate &&
-      customStartDate > customEndDate && (
-        <p className="error">
-          Start Date cannot be after End Date.
-        </p>
-      )}
+                {reportType === 'custom' &&
+                  customStartDate &&
+                  customEndDate &&
+                  customStartDate > customEndDate && (
+                    <p className="error">
+                      Start Date cannot be after End Date.
+                    </p>
+                  )}
 
-    <div className="stats-grid">
-      <Stat
-        icon={<FileText />}
-        label="Report Policies"
-        value={reportPolicies.length}
-      />
+                <div className="stats-grid">
+                  <Stat
+                    icon={<FileText />}
+                    label="Report Policies"
+                    value={reportPolicies.length}
+                  />
 
-      <Stat
-        icon={<IndianRupee />}
-        label="Report Premium"
-        value={'₹' + reportPremium.toLocaleString('en-IN')}
-      />
+                  <Stat
+                    icon={<IndianRupee />}
+                    label="Report Premium"
+                    value={'₹' + reportPremium.toLocaleString('en-IN')}
+                  />
 
-      <Stat
-        icon={<IndianRupee />}
-        label="Report Commission"
-        value={'₹' + reportCommission.toLocaleString('en-IN')}
-            />
+                  <Stat
+                    icon={<IndianRupee />}
+                    label="Report Commission"
+                    value={'₹' + reportCommission.toLocaleString('en-IN')}
+                  />
 
-    </div>
+                </div>
 
-    <div className="action-row">
-      <button
-        className="primary"
-        onClick={downloadExcelReport}
-      >
-        Download Excel
-      </button>
+              </div>
+            )}
 
-      <button
-        className="secondary"
-        onClick={downloadPDFReport}
-      >
-        Download PDF
-      </button>
-    </div>
+            {role === 'owner' && (
+              <div className="content-card">
+                <h3>Employee-wise Detailed Report</h3>
 
-  </div>
-)}
+                {employeeReports.map(emp => (
+                  <div key={emp.uid} className="content-card">
+                    <h4>{emp.name}</h4>
 
-            
-{role === 'owner' && (
-  <div className="content-card">
-    <h3>Employee-wise Detailed Report</h3>
+                    <div className="stats-grid">
+                      <Stat
+                        icon={<Users />}
+                        label="Total Customers"
+                        value={emp.customers}
+                      />
 
-    {employeeReports.map(emp => (
-      <div key={emp.uid} className="content-card">
-        <h4>{emp.name}</h4>
+                      <Stat
+                        icon={<FileText />}
+                        label="Total Policies"
+                        value={emp.policies}
+                      />
 
-        <div className="stats-grid">
-          <Stat
-            icon={<Users />}
-            label="Total Customers"
-            value={emp.customers}
-          />
+                      <Stat
+                        icon={<IndianRupee />}
+                        label="Total Premium"
+                        value={'₹' + emp.premium.toLocaleString('en-IN')}
+                      />
 
-          <Stat
-            icon={<FileText />}
-            label="Total Policies"
-            value={emp.policies}
-          />
+                      <Stat
+                        icon={<IndianRupee />}
+                        label="Total Commission"
+                        value={'₹' + emp.commission.toLocaleString('en-IN')}
+                      />
+                    </div>
 
-          <Stat
-            icon={<IndianRupee />}
-            label="Total Premium"
-            value={'₹' + emp.premium.toLocaleString('en-IN')}
-          />
+                    <h4>Policy Details</h4>
 
-          <Stat
-            icon={<IndianRupee />}
-            label="Total Commission"
-            value={'₹' + emp.commission.toLocaleString('en-IN')}
-          />
-        </div>
+                    <div className="content-card">
+                      <h4>Monthly Sales Target</h4>
 
-        <h4>Policy Details</h4>
+                      <p>
+                        Target: ₹{emp.monthlyTarget.toLocaleString('en-IN')}
+                      </p>
 
-        <div className="content-card">
-          <h4>Monthly Sales Target</h4>
+                      <p>
+                        Achieved: ₹{emp.monthlyPremium.toLocaleString('en-IN')}
+                      </p>
 
-          <p>
-            Target: ₹{emp.monthlyTarget.toLocaleString('en-IN')}
-          </p>
+                      <p>
+                        Achievement: {emp.achievement.toFixed(1)}%
+                      </p>
 
-          <p>
-            Achieved: ₹{emp.monthlyPremium.toLocaleString('en-IN')}
-          </p>
+                      <p>
+                        Remaining: ₹{emp.remainingTarget.toLocaleString('en-IN')}
+                      </p>
 
-          <p>
-            Achievement: {emp.achievement.toFixed(1)}%
-          </p>
+                      <h4>
+                        Status: {emp.monthlyPremium >= emp.monthlyTarget
+                          ? 'Target Achieved'
+                          : 'Target Pending'}
+                      </h4>
+                    </div>
 
-          <p>
-            Remaining: ₹{emp.remainingTarget.toLocaleString('en-IN')}
-          </p>
+                    {policies
+                      .filter(policy => policy.assignedTo === emp.uid)
+                      .map(policy => (
+                        <div className="list-row" key={policy.id}>
+                          <div>
+                            <b>{policy.customerName}</b>
+                            <p>Policy No: {policy.policyNumber}</p>
+                            <p>Company: {policy.company}</p>
+                            <p>Start Date: {policy.startDate || '-'}</p>
+                          </div>
 
-          <h4>
-            Status: {emp.monthlyPremium >= emp.monthlyTarget
-              ? 'Target Achieved'
-              : 'Target Pending'}
-          </h4>
-        </div>
+                          <div>
+                            <p>Premium: ₹{Number(policy.premium || 0).toLocaleString('en-IN')}</p>
+                            <p>Commission: ₹{Number(policy.commission || 0).toLocaleString('en-IN')}</p>
+                          </div>
+                        </div>
+                      ))}
 
-        {policies
-          .filter(policy => policy.assignedTo === emp.uid)
-          .map(policy => (
-            <div className="list-row" key={policy.id}>
-              <div>
-                <b>{policy.customerName}</b>
-                <p>Policy No: {policy.policyNumber}</p>
-                <p>Company: {policy.company}</p>
-                <p>Start Date: {policy.startDate || '-'}</p>
+                    {emp.policies === 0 && (
+                      <p>No policies available.</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {/* PROFESSIONAL CHARTS */}
+            <div className="charts-grid">
+
+              {/* PREMIUM GROWTH CHART */}
+              <div className="content-card chart-card">
+                <h3>Premium Growth</h3>
+                <p>Last 6 Months Premium Performance</p>
+
+                <ResponsiveContainer width="100%" height={280}>
+                  <LineChart data={premiumGrowthData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="month" />
+                    <YAxis />
+                    <Tooltip
+                      formatter={value =>
+                        '₹' + Number(value).toLocaleString('en-IN')
+                      }
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="premium"
+                      stroke="#D4A84F"
+                      strokeWidth={4}
+                      dot={{ r: 5, fill: '#D4A84F', stroke: '#102A43', strokeWidth: 2 }}
+                      activeDot={{ r: 8, fill: '#087E8B' }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
               </div>
 
-              <div>
-                <p>Premium: ₹{Number(policy.premium || 0).toLocaleString('en-IN')}</p>
-                <p>Commission: ₹{Number(policy.commission || 0).toLocaleString('en-IN')}</p>
+              {/* POLICY DISTRIBUTION CHART */}
+              <div className="content-card chart-card">
+                <h3>Policy Distribution</h3>
+                <p>Policies by Insurance Type</p>
+
+                {policyDistributionData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height={280}>
+                    <PieChart>
+                      <Pie
+                        data={policyDistributionData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={90}
+                        label
+                      >
+                        {policyDistributionData.map((entry, index) => (
+                          <Cell
+                            key={entry.name}
+                            fill={[
+                              '#102A43',
+                              '#087E8B',
+                              '#D4A84F',
+                              '#0B6570',
+                              '#B58A2A',
+                              '#1E5B89'
+                            ][index % 6]}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <p>No policy data available.</p>
+                )}
               </div>
+
             </div>
-          ))}
+            <div className="content-card">
+              <div className="content-card employee-reports-card">
 
-                        {emp.policies === 0 && (
-          <p>No policies available.</p>
-        )}
-      </div>
-    ))}
-  </div>
-)}
-{/* PROFESSIONAL CHARTS */}
-<div className="charts-grid">
-
-  {/* PREMIUM GROWTH CHART */}
-  <div className="content-card chart-card">
-    <h3>Premium Growth</h3>
-    <p>Last 6 Months Premium Performance</p>
-
-    <ResponsiveContainer width="100%" height={280}>
-      <LineChart data={premiumGrowthData}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey="month" />
-        <YAxis />
-        <Tooltip
-          formatter={value =>
-            '₹' + Number(value).toLocaleString('en-IN')
-          }
-        />
-        <Line
-  type="monotone"
-  dataKey="premium"
-  stroke="#D4A84F"
-  strokeWidth={4}
-  dot={{ r: 5, fill: '#D4A84F', stroke: '#102A43', strokeWidth: 2 }}
-  activeDot={{ r: 8, fill: '#087E8B' }}
-/>
-      </LineChart>
-    </ResponsiveContainer>
-  </div>
-
-  {/* POLICY DISTRIBUTION CHART */}
-  <div className="content-card chart-card">
-    <h3>Policy Distribution</h3>
-    <p>Policies by Insurance Type</p>
-
-    {policyDistributionData.length > 0 ? (
-      <ResponsiveContainer width="100%" height={280}>
-        <PieChart>
-          <Pie
-            data={policyDistributionData}
-            dataKey="value"
-            nameKey="name"
-            cx="50%"
-            cy="50%"
-            outerRadius={90}
-            label
-          >
-            {policyDistributionData.map((entry, index) => (
-              <Cell
-                key={entry.name}
-                fill={[
-  '#102A43',
-  '#087E8B',
-  '#D4A84F',
-  '#0B6570',
-  '#B58A2A',
-  '#1E5B89'
-][index % 6]}
-              />
-            ))}
-          </Pie>
-          <Tooltip />
-          <Legend />
-        </PieChart>
-      </ResponsiveContainer>
-    ) : (
-      <p>No policy data available.</p>
-    )}
-  </div>
-
-</div>
-<div className="content-card">
-  <div className="content-card employee-reports-card">
-
-  </div>
-  <h3>Recent Customers</h3>
+              </div>
+              <h3>Recent Customers</h3>
               {customers.slice(0, 5).map(customer => (
                 <div className="list-row" key={customer.id}>
                   <div>
@@ -1565,13 +1626,32 @@ const filteredCustomers = customers.filter(customer =>
 
                   <div className="action-row">
 
-                    <button onClick={() => editCustomer(customer)}>
+                    <button
+                      type="button"
+                      onClick={() => editCustomer(customer)}
+                    >
                       <Pencil size={16} />
                       Edit
                     </button>
 
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCustomer(customer)}
+                      style={{
+                        background: '#b8860b',
+                        color: '#fff',
+                        padding: '10px 16px',
+                        borderRadius: '6px',
+                        border: 'none',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      View Profile
+                    </button>
+
                     {role === 'owner' && (
                       <button
+                        type="button"
                         className="danger"
                         onClick={() => removeCustomer(customer.id)}
                       >
@@ -1730,7 +1810,143 @@ const filteredCustomers = customers.filter(customer =>
               onChange={setSearchText}
               placeholder="Search policy..."
             />
+            {selectedCustomer && (
+              <div className="content-card">
+                <div className="section-heading">
+                  <div>
+                    <h2>Customer Profile</h2>
+                    <p>{selectedCustomer.name}</p>
+                  </div>
 
+                  <button
+                    className="secondary"
+                    onClick={() => setSelectedCustomer(null)}
+                  >
+                    Back to Customers
+                  </button>
+                </div>
+
+                <div className="form-grid">
+                  <p><b>Name:</b> {selectedCustomer.name}</p>
+                  <p><b>Mobile:</b> {selectedCustomer.mobile}</p>
+                  <p><b>Email:</b> {selectedCustomer.email || '-'}</p>
+                  <p><b>Address:</b> {selectedCustomer.address || '-'}</p>
+                  <hr />
+
+                  <h3>Insurance Policies</h3>
+
+                  {policies
+                    .filter(policy =>
+                      policy.customerName === selectedCustomer.name
+                    )
+                    .map(policy => (
+                      <div className="customer-card" key={policy.id}>
+                        <p><b>Policy Number:</b> {policy.policyNumber}</p>
+                        <p><b>Company:</b> {policy.company}</p>
+                        <p><b>Type:</b> {policy.type}</p>
+                        <p><b>Premium:</b> ₹{policy.premium}</p>
+                        <p><b>Commission:</b> ₹{policy.commission}</p>
+                        <p><b>End Date:</b> {policy.endDate}</p>
+                      </div>
+                    ))}
+
+                  {policies.filter(policy =>
+                    policy.customerName === selectedCustomer.name
+                  ).length === 0 && (
+                      <p>No policies found for this customer.</p>
+                    )}
+                  <hr />
+
+                  <h3>Add Customer Payment</h3>
+
+                  <form onSubmit={savePayment} className="policy-form">
+                    <div className="form-grid">
+                      <Field
+                        label="Payment Amount (₹)"
+                        type="number"
+                        value={paymentForm.amount}
+                        onChange={v => setPaymentForm({
+                          ...paymentForm,
+                          amount: v
+                        })}
+                        required
+                      />
+
+                      <Field
+                        label="Payment Date"
+                        type="date"
+                        value={paymentForm.paymentDate}
+                        onChange={v => setPaymentForm({
+                          ...paymentForm,
+                          paymentDate: v
+                        })}
+                        required
+                      />
+
+                      <label>
+                        Payment Mode
+                        <select
+                          value={paymentForm.paymentMode}
+                          onChange={e => setPaymentForm({
+                            ...paymentForm,
+                            paymentMode: e.target.value
+                          })}
+                        >
+                          <option value="Cash">Cash</option>
+                          <option value="UPI">UPI</option>
+                          <option value="Bank Transfer">Bank Transfer</option>
+                          <option value="Cheque">Cheque</option>
+                        </select>
+                      </label>
+
+                      <Field
+                        label="Notes"
+                        value={paymentForm.notes}
+                        onChange={v => setPaymentForm({
+                          ...paymentForm,
+                          notes: v
+                        })}
+                      />
+                    </div>
+
+                    <button className="primary" disabled={saving}>
+                      {saving ? 'Saving...' : 'Save Payment'}
+                    </button>
+                  </form>
+                  <hr />
+
+                  <h3>Payment History</h3>
+
+                  <h3>
+                    Total Paid: ₹
+                    {payments
+                      .filter(p => String(p.customerId) === String(selectedCustomer.id))
+                      .reduce((total, p) => total + Number(p.amount || 0), 0)
+                      .toLocaleString('en-IN')}
+                  </h3>
+
+                  {payments
+                    .filter(p => String(p.customerId) === String(selectedCustomer.id))
+                    .sort((a, b) =>
+                      (b.paymentDate || '').localeCompare(a.paymentDate || '')
+                    )
+                    .map(payment => (
+                      <div className="customer-card" key={payment.id}>
+                        <p><b>Amount:</b> ₹{payment.amount}</p>
+                        <p><b>Date:</b> {payment.paymentDate || '-'}</p>
+                        <p><b>Mode:</b> {payment.paymentMode}</p>
+                        <p><b>Notes:</b> {payment.notes || '-'}</p>
+                      </div>
+                    ))}
+
+                  {payments.filter(
+                    p => p.customerId === selectedCustomer.id
+                  ).length === 0 && (
+                      <p>No payment history found.</p>
+                    )}
+                </div>
+              </div>
+            )}
             <div className="card-grid">
 
               {filteredPolicies.map(policy => (
@@ -1767,7 +1983,7 @@ const filteredCustomers = customers.filter(customer =>
         )}
 
         {/* EMPLOYEES */}
-        
+
         {activeView === 'employees' && role === 'owner' && (
           <section className="content-card">
 
@@ -1827,7 +2043,7 @@ const filteredCustomers = customers.filter(customer =>
                     required
                   />
 
-                  
+
 
                 </div>
 

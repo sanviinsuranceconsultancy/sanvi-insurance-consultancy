@@ -104,15 +104,21 @@ console.log('Employees found for backup:', employeesSnapshot.size)
 
 const app = express()
 const BACKUP_FOLDER = path.join(__dirname, 'backups')
-app.use(cors({
+const corsOptions = {
   origin: [
     'http://localhost:5175',
     'http://127.0.0.1:5175',
     'http://localhost:5173',
     'http://127.0.0.1:5173',
     'https://sanvi-insurance-consultancy.vercel.app'
-  ]
-}))
+  ],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  optionsSuccessStatus: 204
+}
+
+app.use(cors(corsOptions))
+app.options(/.*/, cors(corsOptions))
 
 app.use(express.json())
 async function verifyOwner(req, res, next) {
