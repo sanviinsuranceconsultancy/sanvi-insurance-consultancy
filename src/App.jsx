@@ -601,6 +601,50 @@ useEffect(() => {
   }
 
   // Activate / Deactivate Employee
+  // Activate / Deactivate Employee
+const handleEmployeeStatus = async emp => {
+  try {
+    const currentUser = auth.currentUser
+
+    if (!currentUser) {
+      throw new Error('Please login again')
+    }
+
+    const token = await currentUser.getIdToken()
+    const newStatus = !emp.active
+
+    const response = await fetch(
+      `https://sanvi-insurance-consultancy.onrender.com/api/employees/${emp.uid}/status`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ active: newStatus })
+      }
+    )
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Status update failed')
+    }
+
+    setEmployees(prev =>
+      prev.map(item =>
+        item.uid === emp.uid
+          ? { ...item, active: newStatus }
+          : item
+      )
+    )
+
+    alert(data.message)
+
+  } catch (err) {
+    alert(err.message)
+  }
+}
   const handleUpdateEmployeeTarget = async emp => {
   try {
     const monthlyTarget = Number(
