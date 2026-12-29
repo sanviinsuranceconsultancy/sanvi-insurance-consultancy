@@ -394,12 +394,13 @@ app.get('/api/employees', verifyOwner, async (req, res) => {
       .get()
 
     const employees = snapshot.docs.map(doc => ({
-      uid: doc.id,
-      name: doc.data().name,
-      email: doc.data().email,
-      mobile: doc.data().mobile,
-      active: doc.data().active
-    }))
+  uid: doc.id,
+  name: doc.data().name,
+  email: doc.data().email,
+  mobile: doc.data().mobile,
+  active: doc.data().active,
+  monthlyTarget: doc.data().monthlyTarget || 100000
+}))
 
     res.json({
       success: true,
