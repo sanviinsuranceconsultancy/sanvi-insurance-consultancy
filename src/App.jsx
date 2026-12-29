@@ -16,6 +16,7 @@ import {
   getDoc,
   onSnapshot,
   query,
+  runTransaction,
   serverTimestamp,
   updateDoc,
   where
@@ -51,8 +52,9 @@ import {
   Pencil,
   Trash2,
   IndianRupee,
-  CheckCircle,
-  AlertTriangle
+    CheckCircle,
+  AlertTriangle,
+  Database
 } from 'lucide-react'
 
 const emptyCustomer = {
@@ -81,6 +83,7 @@ const emptyEmployee = {
 }
 
 export default function App() {
+  const [user, setUser] = useState(null)
   const downloadExcelReport = () => {
     const data = reportPolicies.map(policy => ({
       Customer: policy.customerName,
@@ -102,33 +105,142 @@ export default function App() {
 
     XLSX.writeFile(workbook, 'Sanvi_Premium_Report.xlsx')
   }
-  const downloadPDFReport = () => {
-    const pdf = new jsPDF()
+  const downloadPDFReport = async () => {
+  const pdf = new jsPDF()
 
-    pdf.text('Sanvi Insurance Consultancy', 14, 15)
-    pdf.text('Premium & Commission Report', 14, 25)
+  // Premium Background
+  pdf.setFillColor(242, 247, 255)
+  pdf.rect(0, 0, 210, 297, 'F')
 
-    autoTable(pdf, {
-      startY: 35,
-      head: [[
-        'Customer',
-        'Policy No',
-        'Company',
-        'Premium',
-        'Commission'
-      ]],
-      body: reportPolicies.map(policy => [
-        policy.customerName || '',
-        policy.policyNumber || '',
-        policy.company || '',
-        Number(policy.premium || 0),
-        Number(policy.commission || 0)
-      ])
-    })
+  // Premium Border
+  pdf.setDrawColor(20, 65, 120)
+  pdf.setLineWidth(1.2)
+  pdf.rect(7, 7, 196, 283)
 
-    pdf.save('Sanvi_Premium_Report.pdf')
+  pdf.setDrawColor(180, 200, 225)
+  pdf.setLineWidth(0.4)
+  pdf.rect(10, 10, 190, 277)
+
+  // Load Logo
+  const logo = new Image()
+
+  const logoLoaded = new Promise(resolve => {
+    logo.onload = resolve
+    logo.onerror = resolve
+  })
+
+  logo.src = '/sanvi-branding.webp'
+  await logoLoaded
+
+  if (logo.complete && logo.naturalWidth > 0) {
+    const canvas = document.createElement('canvas')
+    canvas.width = logo.naturalWidth
+    canvas.height = logo.naturalHeight
+
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(logo, 0, 0)
+
+    pdf.addImage(
+      canvas.toDataURL('image/png'),
+      'PNG',
+      12,
+      10,
+      40,
+      32
+    )
   }
-  const [user, setUser] = useState(null)
+
+  // Company Heading
+  pdf.setFont('helvetica', 'bold')
+  pdf.setFontSize(17)
+  pdf.setTextColor(15, 45, 85)
+
+  pdf.text(
+    'SANVI INSURANCE CONSULTANCY',
+    130,
+    25,
+    { align: 'center' }
+  )
+
+  pdf.setFontSize(14)
+  pdf.text(
+    'PREMIUM & COMMISSION REPORT',
+    105,
+    55,
+    { align: 'center' }
+  )
+
+  // Report Table
+  autoTable(pdf, {
+    startY: 68,
+    margin: {
+      left: 15,
+      right: 15,
+      bottom: 25
+    },
+
+    head: [[
+      'Customer',
+      'Policy No',
+      'Company',
+      'Premium',
+      'Commission'
+    ]],
+
+    body: reportPolicies.map(policy => [
+      policy.customerName || '',
+      policy.policyNumber || '',
+      policy.company || '',
+      'Rs. ' + Number(policy.premium || 0).toLocaleString('en-IN'),
+      'Rs. ' + Number(policy.commission || 0).toLocaleString('en-IN')
+    ]),
+
+    theme: 'grid',
+
+    styles: {
+      fontSize: 8,
+      cellPadding: 4,
+      textColor: [35, 45, 60],
+      lineColor: [190, 210, 235],
+      lineWidth: 0.2
+    },
+
+    headStyles: {
+      fillColor: [20, 65, 120],
+      textColor: [255, 255, 255],
+      fontStyle: 'bold',
+      halign: 'center'
+    },
+
+    alternateRowStyles: {
+      fillColor: [230, 240, 252]
+    },
+
+    columnStyles: {
+      3: { halign: 'right' },
+      4: { halign: 'right' }
+    },
+
+    didDrawPage: function () {
+      const pageHeight = pdf.internal.pageSize.height
+
+      pdf.setDrawColor(20, 65, 120)
+      pdf.line(15, pageHeight - 18, 195, pageHeight - 18)
+
+      pdf.setFontSize(8)
+      pdf.setTextColor(60, 75, 95)
+
+      pdf.text(
+        'Sanvi Insurance Consultancy | Premium Report',
+        105,
+        pageHeight - 11,
+        { align: 'center' }
+      )
+    }
+  })
+
+  pdf.save('Sanvi_Premium_Report.pdf')
+}
   const [role, setRole] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -143,27 +255,32 @@ export default function App() {
   const [activeView, setActiveView] = useState('dashboard')
 
   const [customers, setCustomers] = useState([])
-  const [policies, setPolicies] = useState([])
-  const [payments, setPayments] = useState([])
-  const [employees, setEmployees] = useState([])
+const [policies, setPolicies] = useState([])
+const [payments, setPayments] = useState([])
+const [employees, setEmployees] = useState([])
 const [targetInputs, setTargetInputs] = useState({})
-  const [customerForm, setCustomerForm] = useState(emptyCustomer)
-  const [policyForm, setPolicyForm] = useState(emptyPolicy)
-  const [employeeForm, setEmployeeForm] = useState(emptyEmployee)
 
-  const [editingCustomer, setEditingCustomer] = useState(null)
-  const [selectedCustomer, setSelectedCustomer] = useState(null)
-  const [paymentForm, setPaymentForm] = useState({
-    amount: '',
-    paymentDate: '',
-    paymentMode: 'Cash',
-    notes: ''
-  })
-  const [showCustomerForm, setShowCustomerForm] = useState(false)
-  const [showPolicyForm, setShowPolicyForm] = useState(false)
-  const [showEmployeeForm, setShowEmployeeForm] = useState(false)
+const [customerForm, setCustomerForm] = useState(emptyCustomer)
+const [policyForm, setPolicyForm] = useState(emptyPolicy)
+const [employeeForm, setEmployeeForm] = useState(emptyEmployee)
 
-  const [searchText, setSearchText] = useState('')
+const [editingCustomer, setEditingCustomer] = useState(null)
+const [selectedCustomer, setSelectedCustomer] = useState(null)
+
+const [paymentForm, setPaymentForm] = useState({
+  amount: '',
+  paymentDate: '',
+  paymentMode: 'Cash',
+  notes: ''
+})
+
+const [lastPaymentReceipt, setLastPaymentReceipt] = useState(null)
+
+const [showCustomerForm, setShowCustomerForm] = useState(false)
+const [showPolicyForm, setShowPolicyForm] = useState(false)
+const [showEmployeeForm, setShowEmployeeForm] = useState(false)
+
+const [searchText, setSearchText] = useState('')
 
   // Authentication
   useEffect(() => {
@@ -178,7 +295,7 @@ const [targetInputs, setTargetInputs] = useState({})
       }
 
       try {
-        alert('Employee button clicked')
+        
         const userDoc = await getDoc(
           doc(db, 'users', currentUser.uid)
         )
@@ -445,46 +562,202 @@ useEffect(() => {
       alert(err.message)
     }
   }
-  // Save Customer Payment
-  const savePayment = async e => {
-    e.preventDefault()
+ // Save Customer Payment
+const savePayment = async e => {
+  e.preventDefault()
 
-    if (!user || !selectedCustomer) return
+  if (!user || !selectedCustomer) return
 
-    if (Number(paymentForm.amount) <= 0) {
-      alert('Please enter a valid payment amount.')
-      return
-    }
+  if (Number(paymentForm.amount) <= 0) {
+    alert('Please enter a valid payment amount.')
+    return
+  }
 
-    try {
-      setSaving(true)
+  try {
+    setSaving(true)
 
-      await addDoc(collection(db, 'payments'), {
+    const paymentRef = doc(collection(db, 'payments'))
+    const counterRef = doc(db, 'settings', 'receiptCounter')
+
+    const receiptNumber = await runTransaction(db, async transaction => {
+      const counterSnap = await transaction.get(counterRef)
+
+      const nextNumber =
+        (counterSnap.exists()
+          ? Number(counterSnap.data().lastNumber || 0)
+          : 0) + 1
+
+      transaction.set(
+        counterRef,
+        { lastNumber: nextNumber },
+        { merge: true }
+      )
+
+      transaction.set(paymentRef, {
         customerId: selectedCustomer.id,
         customerName: selectedCustomer.name,
         amount: Number(paymentForm.amount),
         paymentDate: paymentForm.paymentDate,
         paymentMode: paymentForm.paymentMode,
         notes: paymentForm.notes,
+        receiptNumber: nextNumber,
         createdAt: serverTimestamp(),
         createdBy: user.uid,
         assignedTo: selectedCustomer.assignedTo || user.uid
       })
 
-      setPaymentForm({
-        amount: '',
-        paymentDate: '',
-        paymentMode: 'Cash',
-        notes: ''
-      })
+      return nextNumber
+    })
 
-      alert('Payment saved successfully!')
-    } catch (err) {
-      alert('Payment Error: ' + err.message)
-    } finally {
-      setSaving(false)
-    }
+    setLastPaymentReceipt({
+      receiptId: paymentRef.id,
+      receiptNumber,
+      customerName: selectedCustomer.name,
+      mobile: selectedCustomer.mobile || '',
+      amount: Number(paymentForm.amount),
+      paymentDate: paymentForm.paymentDate,
+      paymentMode: paymentForm.paymentMode,
+      notes: paymentForm.notes
+    })
+
+    setPaymentForm({
+      amount: '',
+      paymentDate: '',
+      paymentMode: 'Cash',
+      notes: ''
+    })
+
+    alert('Payment saved successfully!')
+  } catch (err) {
+    alert('Payment Error: ' + err.message)
+  } finally {
+    setSaving(false)
   }
+}
+
+  // Download Payment Receipt PDF
+const handleDownloadReceipt = async () => {
+  if (!lastPaymentReceipt) return
+
+  const pdf = new jsPDF()
+
+  // Load Logo
+  const logo = new Image()
+
+  const logoLoaded = new Promise(resolve => {
+    logo.onload = resolve
+    logo.onerror = resolve
+  })
+
+  logo.src = '/sanvi-branding.webp'
+  await logoLoaded
+
+  if (logo.complete && logo.naturalWidth > 0) {
+    const canvas = document.createElement('canvas')
+    canvas.width = logo.naturalWidth
+    canvas.height = logo.naturalHeight
+
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(logo, 0, 0)
+
+    pdf.addImage(
+  canvas.toDataURL('image/png'),
+  'PNG',
+  12,
+  8,
+  40,
+  32
+)
+  }
+
+  pdf.setFont('helvetica', 'bold')
+pdf.setFontSize(18)
+pdf.setTextColor(15, 45, 85)
+
+pdf.text('SANVI INSURANCE CONSULTANCY', 130, 25, {
+  align: 'center'
+})
+
+pdf.setFont('helvetica', 'normal')
+
+  pdf.setFontSize(16)
+  pdf.text('PAYMENT RECEIPT', 105, 45, {
+    align: 'center'
+  })
+
+  pdf.setFontSize(11)
+
+  // Receipt Number Highlight
+pdf.setFillColor(220, 235, 255)
+pdf.roundedRect(15, 55, 180, 17, 3, 3, 'F')
+
+pdf.setFont('helvetica', 'bold')
+pdf.setFontSize(12)
+pdf.setTextColor(15, 55, 105)
+
+pdf.text(
+  `RECEIPT NO: SIC-${String(lastPaymentReceipt.receiptNumber).padStart(3, '0')}`,
+  105,
+  66,
+  { align: 'center' }
+)
+
+pdf.setFont('helvetica', 'normal')
+pdf.setTextColor(0, 0, 0)
+pdf.setFontSize(11)
+
+  // Customer Details Card
+pdf.setFillColor(255, 255, 255)
+pdf.roundedRect(15, 80, 180, 85, 4, 4, 'F')
+
+pdf.setDrawColor(190, 210, 235)
+pdf.roundedRect(15, 80, 180, 85, 4, 4, 'S')
+
+pdf.setFont('helvetica', 'bold')
+pdf.setTextColor(15, 55, 105)
+pdf.text('CUSTOMER DETAILS', 22, 92)
+
+pdf.setFont('helvetica', 'normal')
+pdf.setTextColor(35, 45, 60)
+
+pdf.text(`Customer: ${lastPaymentReceipt.customerName}`, 22, 106)
+pdf.text(`Mobile: ${lastPaymentReceipt.mobile}`, 22, 119)
+pdf.text(`Amount: Rs. ${lastPaymentReceipt.amount}`, 22, 132)
+pdf.text(`Payment Date: ${lastPaymentReceipt.paymentDate}`, 22, 145)
+pdf.text(`Payment Mode: ${lastPaymentReceipt.paymentMode}`, 22, 158)
+
+ // Thank You Section
+pdf.setFillColor(220, 235, 255)
+pdf.roundedRect(20, 175, 170, 18, 3, 3, 'F')
+
+pdf.setFont('helvetica', 'bold')
+pdf.setFontSize(12)
+pdf.setTextColor(15, 55, 105)
+
+pdf.text('THANK YOU FOR YOUR PAYMENT!', 105, 187, {
+  align: 'center'
+})
+
+// Signature Section
+pdf.setDrawColor(15, 55, 105)
+pdf.setLineWidth(0.6)
+pdf.line(135, 220, 190, 220)
+
+pdf.setFont('helvetica', 'normal')
+pdf.setFontSize(10)
+pdf.setTextColor(40, 50, 65)
+
+pdf.text('Authorized Signature', 162, 227, {
+  align: 'center'
+})
+
+pdf.setFontSize(9)
+pdf.text('Sanvi Insurance Consultancy', 162, 233, {
+  align: 'center'
+})
+
+  pdf.save(`Receipt_${lastPaymentReceipt.receiptId}.pdf`)
+}
   // Save Policy
   const savePolicy = async e => {
     e.preventDefault()
@@ -1227,7 +1500,24 @@ const handleExportExcel = () => {
               Employees
             </button>
           )}
-
+                    {role === 'owner' && (
+            <button
+              className={activeView === 'reports' ? 'active' : ''}
+              onClick={() => setActiveView('reports')}
+            >
+              <FileText size={18} />
+              Reports
+            </button>
+          )}
+{role === 'owner' && (
+  <button
+    className={activeView === 'backup' ? 'active' : ''}
+    onClick={() => setActiveView('backup')}
+  >
+    <Database size={18} />
+    Backup & Restore
+  </button>
+)}
         </nav>
 
         <div className="sidebar-bottom">
@@ -1761,45 +2051,7 @@ const handleExportExcel = () => {
                   </ResponsiveContainer>
                 </div>
               )}
-              {/* MONTHLY PERFORMANCE COMPARISON */}
-{role === 'owner' && (
-  <div className="content-card chart-card">
-    <h3>Monthly Performance Comparison</h3>
-    <p>Last 6 months premium and commission comparison</p>
-
-    <ResponsiveContainer width="100%" height={300}>
-      <BarChart data={monthlyPerformanceData}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey="month" />
-        <YAxis
-  tickFormatter={value =>
-    '₹' + Number(value).toLocaleString('en-IN')
-  }
-/>
-        <Tooltip
-          formatter={value =>
-            '₹' + Number(value).toLocaleString('en-IN')
-          }
-        />
-        <Legend />
-
-        <Bar
-          dataKey="premium"
-          name="Total Premium"
-          fill="#087E8B"
-          radius={[6, 6, 0, 0]}
-        />
-
-        <Bar
-          dataKey="commission"
-          name="Total Commission"
-          fill="#D4A84F"
-          radius={[6, 6, 0, 0]}
-        />
-      </BarChart>
-    </ResponsiveContainer>
-  </div>
-)}
+              
               {/* POLICY DISTRIBUTION CHART */}
               <div className="content-card chart-card">
                 <h3>Policy Distribution</h3>
@@ -2300,7 +2552,18 @@ const handleExportExcel = () => {
                       {saving ? 'Saving...' : 'Save Payment'}
                     </button>
                   </form>
-                  <hr />
+
+{lastPaymentReceipt && (
+  <button
+    className="primary"
+    type="button"
+    onClick={handleDownloadReceipt}
+  >
+    Download Payment Receipt PDF
+  </button>
+)}
+
+<hr />
 
                   <h3>Payment History</h3>
 
@@ -2370,7 +2633,140 @@ const handleExportExcel = () => {
         )}
 
         {/* EMPLOYEES */}
+{activeView === 'reports' && role === 'owner' && (
+  <section className="content-section">
+    <div className="content-card reports-card">
+      <h2>Premium & Commission Report</h2>
 
+      <div className="report-filters">
+        <label>Report Type</label>
+        <select
+          value={reportType}
+          onChange={e => setReportType(e.target.value)}
+        >
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+          <option value="custom">Custom Date</option>
+        </select>
+
+        {reportType === 'monthly' && (
+          <>
+            <label>Month</label>
+            <select
+              value={reportMonth}
+              onChange={e => setReportMonth(Number(e.target.value))}
+            >
+              {Array.from({ length: 12 }, (_, i) => (
+                <option key={i + 1} value={i + 1}>
+                  {new Date(2000, i, 1).toLocaleString('en-IN', { month: 'long' })}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+
+        {reportType !== 'custom' && (
+          <>
+            <label>Year</label>
+            <select
+              value={reportYear}
+              onChange={e => setReportYear(Number(e.target.value))}
+            >
+              {Array.from({ length: 7 }, (_, i) => new Date().getFullYear() - 5 + i).map(year => (
+                <option key={year} value={year}>{year}</option>
+              ))}
+            </select>
+          </>
+        )}
+
+        {reportType === 'custom' && (
+          <>
+            <label>Start Date</label>
+            <input
+              type="date"
+              value={customStartDate}
+              onChange={e => setCustomStartDate(e.target.value)}
+            />
+
+            <label>End Date</label>
+            <input
+              type="date"
+              value={customEndDate}
+              onChange={e => setCustomEndDate(e.target.value)}
+            />
+          </>
+        )}
+      </div>
+
+      <div className="report-summary">
+        <div className="stat-card">
+          <h3>Total Policies</h3>
+          <h2>{reportPolicies.length}</h2>
+        </div>
+
+        <div className="stat-card">
+          <h3>Total Premium</h3>
+          <h2>₹{Number(reportPremium || 0).toLocaleString('en-IN')}</h2>
+        </div>
+
+        <div className="stat-card">
+          <h3>Total Commission</h3>
+          <h2>₹{Number(reportCommission || 0).toLocaleString('en-IN')}</h2>
+        </div>
+      </div>
+
+      <div className="report-actions">
+        <button onClick={handleExportExcel}>
+          Export Excel
+        </button>
+
+        <button onClick={downloadPDFReport}>
+          Download PDF
+        </button>
+      </div>
+    </div>
+  </section>
+)}
+        {activeView === 'backup' && role === 'owner' && (
+  <section className="content-section">
+    <div className="content-card">
+      <h2>Backup & Restore</h2>
+
+      <h3>Create Backup</h3>
+      <button className="primary" onClick={handleCreateBackup}>
+        Create Backup
+      </button>
+      {backupMessage && <p>{backupMessage}</p>}
+
+      <hr />
+
+      <h3>Restore Backup</h3>
+      <button className="primary" onClick={handleLoadBackups}>
+        Load Backup Files
+      </button>
+
+      <select
+        value={selectedBackup}
+        onChange={e => setSelectedBackup(e.target.value)}
+      >
+        <option value="">Select Backup File</option>
+        {backupFiles.map(file => (
+          <option key={file} value={file}>{file}</option>
+        ))}
+      </select>
+
+      <button
+        className="danger"
+        onClick={handleRestoreBackup}
+        disabled={!selectedBackup}
+      >
+        Restore Backup
+      </button>
+
+      {restoreMessage && <p>{restoreMessage}</p>}
+    </div>
+  </section>
+)}
         {activeView === 'employees' && role === 'owner' && (
           <section className="content-card">
 
@@ -2544,7 +2940,6 @@ function SearchBox({ value, onChange, placeholder }) {
   return (
     <div className="search">
       <Search size={17} />
-
       <input
         placeholder={placeholder}
         value={value}
