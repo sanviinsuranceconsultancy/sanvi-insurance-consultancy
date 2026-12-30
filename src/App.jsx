@@ -2064,6 +2064,41 @@ const handleExportExcel = () => {
         <p>Policy No: {policy.policyNumber}</p>
         <p>Company: {policy.company}</p>
         <p>End Date: {policy.endDate}</p>
+        <button
+  className="primary"
+  onClick={() => {
+    const customer = customers.find(
+      c => c.name === policy.customerName
+    )
+
+    let phone = String(customer?.mobile || '').replace(/\D/g, '')
+
+    if (phone.length === 10) {
+      phone = '91' + phone
+    }
+
+    if (phone.length < 10) {
+      alert('Customer mobile number not found')
+      return
+    }
+
+    const message =
+      `नमस्कार ${policy.customerName},\n\n` +
+      `आपल्या Insurance Policy Renewal ची तारीख जवळ आली आहे.\n\n` +
+      `Policy Number: ${policy.policyNumber}\n` +
+      `Company: ${policy.company}\n` +
+      `Policy End Date: ${policy.endDate}\n\n` +
+      `कृपया वेळेत Policy Renew करून घ्यावी.\n\n` +
+      `Sanvi Insurance Consultancy`
+
+    window.open(
+      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+      '_blank'
+    )
+  }}
+>
+  WhatsApp Reminder
+</button>
         <p><b>Status:</b> {status}</p>
         <p>
           <b>
