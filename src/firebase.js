@@ -3,6 +3,7 @@ import { initializeApp } from 'firebase/app'
 import { getAuth, initializeAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 
+
 const firebaseConfig = {
   apiKey: "AIzaSyBmLq796CbnjMZTvz8NrJqSpMc8x-e6TJg",
   authDomain: "sanvi-insurance-consultancy.firebaseapp.com",
@@ -16,6 +17,7 @@ const app = initializeApp(firebaseConfig)
 
 export const auth = getAuth(app)
 export const db = getFirestore(app)
+
 
 export const employeeApp = initializeApp(firebaseConfig, 'employeeApp')
 export const employeeAuth = getAuth(employeeApp)
