@@ -491,6 +491,7 @@ const [lastPaymentReceipt, setLastPaymentReceipt] = useState(null)
 
 const [showCustomerForm, setShowCustomerForm] = useState(false)
 const [showPolicyForm, setShowPolicyForm] = useState(false)
+const [editingPolicyId, setEditingPolicyId] = useState(null)
 const [showEmployeeForm, setShowEmployeeForm] = useState(false)
 
 const [searchText, setSearchText] = useState('')
@@ -971,6 +972,22 @@ pdf.text('Sanvi Insurance Consultancy', 162, 233, {
 
   pdf.save(`Receipt_${lastPaymentReceipt.receiptId}.pdf`)
 }
+// EDIT POLICY
+const editPolicy = policy => {
+  setEditingPolicyId(policy.id)
+  setPolicyForm({
+    customerName: policy.customerName || '',
+    policyNumber: policy.policyNumber || '',
+    company: policy.company || '',
+    type: policy.type || '',
+    premium: policy.premium || '',
+    commission: policy.commission || '',
+    startDate: policy.startDate || '',
+    endDate: policy.endDate || ''
+  })
+
+  setShowPolicyForm(true)
+}
   // Save Policy
   const savePolicy = async e => {
     e.preventDefault()
@@ -980,16 +997,25 @@ pdf.text('Sanvi Insurance Consultancy', 162, 233, {
     try {
       setSaving(true)
 
-      await addDoc(collection(db, 'policies'), {
-        ...policyForm,
-        premium: Number(policyForm.premium || 0),
-        commission: Number(policyForm.commission || 0),
-        createdAt: serverTimestamp(),
-        createdBy: user.uid,
-        assignedTo: user.uid
-      })
+      if (editingPolicyId) {
+  await updateDoc(doc(db, 'policies', editingPolicyId), {
+    ...policyForm,
+    premium: Number(policyForm.premium || 0),
+    commission: Number(policyForm.commission || 0)
+  })
+} else {
+  await addDoc(collection(db, 'policies'), {
+    ...policyForm,
+    premium: Number(policyForm.premium || 0),
+    commission: Number(policyForm.commission || 0),
+    createdAt: serverTimestamp(),
+    createdBy: user.uid,
+    assignedTo: user.uid
+  })
+}
 
       setPolicyForm(emptyPolicy)
+      setEditingPolicyId(null)
       setShowPolicyForm(false)
 
       alert('Policy saved successfully!')
@@ -2679,14 +2705,23 @@ const handleExportExcel = () => {
                   <p>Expiry: {policy.endDate || '-'}</p>
 
                   {role === 'owner' && (
-                    <button
-                      className="danger"
-                      onClick={() => removePolicy(policy.id)}
-                    >
-                      <Trash2 size={16} />
-                      Delete Policy
-                    </button>
-                  )}
+  <>
+    <button
+      className="primary"
+      onClick={() => editPolicy(policy)}
+    >
+      Edit Policy
+    </button>
+
+    <button
+      className="danger"
+      onClick={() => removePolicy(policy.id)}
+    >
+      <Trash2 size={16} />
+      Delete Policy
+    </button>
+  </>
+)}
 
                 </div>
               ))}
