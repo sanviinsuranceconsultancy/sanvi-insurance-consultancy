@@ -2082,6 +2082,43 @@ if (daysLeft > 90) return null
         <p>Policy No: {policy.policyNumber}</p>
         <p>Company: {policy.company}</p>
         <p>End Date: {policy.endDate}</p>
+        <p><b>Renewal Follow-up:</b></p>
+
+<select
+  value={policy.renewalFollowUpStatus || 'Pending'}
+  onChange={async (e) => {
+    try {
+      await updateDoc(doc(db, 'policies', policy.id), {
+        renewalFollowUpStatus: e.target.value
+      })
+      alert('Renewal Follow-up Status Updated')
+    } catch (error) {
+      alert('Error: ' + error.message)
+    }
+  }}
+>
+  <option value="Pending">Pending</option>
+  <option value="Contacted">Contacted</option>
+  <option value="Interested">Interested</option>
+  <option value="Renewed">Renewed</option>
+  <option value="Not Interested">Not Interested</option>
+</select>
+<p><b>Next Follow-up Date:</b></p>
+
+<input
+  type="date"
+  value={policy.nextFollowUpDate || ''}
+  onChange={async (e) => {
+    try {
+      await updateDoc(doc(db, 'policies', policy.id), {
+        nextFollowUpDate: e.target.value
+      })
+      alert('Next Follow-up Date Saved')
+    } catch (error) {
+      alert('Error: ' + error.message)
+    }
+  }}
+/>
         <button
   className="primary"
   onClick={() => {
