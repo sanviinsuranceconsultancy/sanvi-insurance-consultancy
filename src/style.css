@@ -2055,4 +2055,204 @@ button.danger:hover {
   }
 
 }
+/* ===== MOBILE SIDEBAR LEFT FIX ===== */
+
+@media (max-width: 700px) {
+  .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 160px !important;
+    height: 100vh !important;
+    padding: 15px 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    overflow-y: auto !important;
+    z-index: 1000 !important;
+  }
+
+  .main-content,
+  .main {
+    margin-left: 160px !important;
+    width: calc(100% - 160px) !important;
+    padding: 12px !important;
+  }
+
+  .brand {
+    padding: 12px 4px !important;
+    margin-bottom: 10px !important;
+    gap: 6px !important;
+  }
+
+  .brand b {
+    font-size: 13px !important;
+  }
+
+  .brand small {
+    font-size: 10px !important;
+  }
+
+  .nav-menu button {
+    width: 100% !important;
+    margin: 4px 0 !important;
+    padding: 9px 5px !important;
+    font-size: 11px !important;
+    gap: 5px !important;
+  }
+
+  .sidebar-bottom {
+    padding: 12px 4px !important;
+  }
+}
+/* MOBILE CONTENT SIZE FIX */
+@media (max-width: 700px) {
+  .main-content {
+    font-size: 13px !important;
+  }
+
+  .main-content h2 {
+    font-size: 18px !important;
+  }
+
+  .main-content h3 {
+    font-size: 15px !important;
+  }
+
+  .main-content .content-card,
+  .main-content .panel {
+    padding: 12px !important;
+  }
+
+  .main-content table {
+    font-size: 11px !important;
+  }
+}
+/* MOBILE DASHBOARD CARDS FIX */
+@media (max-width: 700px) {
+  .stats-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+
+  .stats-grid .stat-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 95px !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+
+  .stats-grid .stat-card * {
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+}
+/* MOBILE SIDEBAR AND CONTENT WIDTH */
+@media (max-width: 700px) {
+  .sidebar {
+    width: 100px !important;
+    padding: 10px 5px !important;
+  }
+
+  .main-content,
+  .main {
+    margin-left: 100px !important;
+    width: calc(100% - 100px) !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  .brand b {
+    font-size: 11px !important;
+  }
+
+  .brand small {
+    font-size: 9px !important;
+  }
+}
+/* MOBILE REPORT TABLE FIX */
+@media (max-width: 700px) {
+  .table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    display: block;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-responsive table {
+    min-width: 750px !important;
+    width: 750px !important;
+    table-layout: auto !important;
+    white-space: nowrap;
+  }
+
+  .reports-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
+/* PREMIUM MOBILE SIDEBAR */
+@media (max-width: 700px) {
+  .sidebar {
+    width: 85px !important;
+    padding: 12px 5px !important;
+  }
+
+  .main-content,
+  .main {
+    margin-left: 85px !important;
+    width: calc(100% - 85px) !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  .nav-menu button {
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 10px 3px !important;
+    font-size: 10px !important;
+    text-align: center !important;
+  }
+}
+/* MOBILE BRAND LOGO FIX */
+@media (max-width: 700px) {
+  .sidebar {
+    width: 110px !important;
+    padding: 12px 6px !important;
+  }
+
+  .main-content,
+  .main {
+    margin-left: 110px !important;
+    width: calc(100% - 110px) !important;
+  }
+
+  .brand {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 10px 2px 15px !important;
+  }
+
+  .brand b,
+  .brand small {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    text-align: center !important;
+  }
+}
 

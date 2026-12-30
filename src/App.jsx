@@ -684,7 +684,7 @@ useEffect(() => {
     const loadEmployees = async () => {
       try {
         const token = await auth.currentUser.getIdToken()
-
+console.log('EMPLOYEE TOKEN:', token ? 'TOKEN FOUND' : 'TOKEN MISSING')
         const response = await fetch(
           'https://sanvi-insurance-consultancy.onrender.com/api/employees',
           {
@@ -3044,6 +3044,7 @@ if (daysLeft > 90) return null
   <div className="content-card">
     <h3>Employee Performance Report</h3>
 
+        <div className="table-responsive">
     <table>
       <thead>
         <tr>
@@ -3094,7 +3095,8 @@ if (daysLeft > 90) return null
           </tr>
         ))}
       </tbody>
-    </table>
+        </table>
+    </div>
   </div>
 )}
       <div className="report-filters">

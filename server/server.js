@@ -415,6 +415,45 @@ app.get('/api/employees', verifyOwner, async (req, res) => {
   }
 })
 // Activate / Deactivate Employee API
+
+app.patch('/api/employees/:uid/status', verifyOwner, async (req, res) => {
+  try {
+    const { uid } = req.params
+    const { active } = req.body
+
+    if (typeof active !== 'boolean') {
+      return res.status(400).json({
+        error: 'Invalid employee status'
+      })
+    }
+
+    const employeeRef = db.collection('users').doc(uid)
+    const employeeDoc = await employeeRef.get()
+
+    if (!employeeDoc.exists || employeeDoc.data().role !== 'employee') {
+      return res.status(404).json({
+        error: 'Employee not found'
+      })
+    }
+
+    await employeeRef.update({ active })
+
+    res.json({
+      success: true,
+      message: active
+        ? 'Employee activated successfully'
+        : 'Employee deactivated successfully'
+    })
+
+  } catch (error) {
+    console.error('Employee status update error:', error)
+
+    res.status(500).json({
+      error: 'Unable to update employee status'
+    })
+  }
+})
+
 // Update Employee Monthly Target API
 app.patch('/api/employees/:uid/target', verifyOwner, async (req, res) => {
   try {
