@@ -2878,7 +2878,79 @@ const handleExportExcel = () => {
     : 'Target Pending'}
 </h4>
 
+{/* EMPLOYEE MONTH-WISE PERFORMANCE */}
+<h4>Month-wise Performance ({reportYear})</h4>
 
+<div className="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th>Premium</th>
+        <th>Target</th>
+        <th>Achievement</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {Array.from({ length: 12 }, (_, monthIndex) => {
+        const monthNames = [
+          'January', 'February', 'March',
+          'April', 'May', 'June',
+          'July', 'August', 'September',
+          'October', 'November', 'December'
+        ]
+
+        const monthPolicies = policies.filter(policy => {
+          if (policy.assignedTo !== emp.uid || !policy.startDate) {
+            return false
+          }
+
+          let date
+
+          if (/^\d{2}-\d{2}-\d{4}$/.test(policy.startDate)) {
+            const [day, month, year] = policy.startDate.split('-').map(Number)
+            date = new Date(year, month - 1, day)
+          } else {
+            date = new Date(policy.startDate)
+          }
+
+          return (
+            !isNaN(date.getTime()) &&
+            date.getMonth() === monthIndex &&
+            date.getFullYear() === Number(reportYear)
+          )
+        })
+
+        const premium = monthPolicies.reduce(
+          (sum, policy) => sum + Number(policy.premium || 0),
+          0
+        )
+
+        const target = Number(
+          employeeReports.find(item => item.uid === emp.uid)?.monthlyTarget || 100000
+        )
+
+        const achievement = target > 0
+          ? (premium / target) * 100
+          : 0
+
+        return (
+          <tr key={monthIndex}>
+            <td>{monthNames[monthIndex]}</td>
+            <td>₹{premium.toLocaleString('en-IN')}</td>
+            <td>₹{target.toLocaleString('en-IN')}</td>
+            <td>{achievement.toFixed(1)}%</td>
+            <td>
+              {premium >= target ? 'Target Achieved' : 'Pending'}
+            </td>
+          </tr>
+        )
+      })}
+    </tbody>
+  </table>
+</div>
           <h4>Policy Details</h4>
 
           {policies
