@@ -850,6 +850,33 @@ header {
   border-top: 4px solid #D4A84F !important;
 }
 
+/* ===== PREMIUM DASHBOARD STAT CARDS ===== */
+
+.stats-grid .stat-card {
+  padding: 22px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffffff, #f8fafc);
+  box-shadow: 0 6px 20px rgba(16, 42, 67, 0.08);
+  transition: all 0.25s ease;
+}
+
+.stats-grid .stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 26px rgba(16, 42, 67, 0.14);
+}
+
+.stats-grid .stat-card h2 {
+  color: #102a43;
+  font-size: 26px;
+  font-weight: 750;
+}
+
+.stats-grid .stat-card p {
+  color: #64748b;
+  font-weight: 600;
+}
+
+
 /* Chart Heading */
 .chart-card h3 {
   border-left: 5px solid #D4A84F !important;
@@ -1509,3 +1536,356 @@ header {
     text-align: center;
   }
 }
+
+/* ===== SANVI PREMIUM UI DESIGN ===== */
+
+body {
+  background: #f3f6fb;
+  color: #1e293b;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.app-layout {
+  background: #f3f6fb;
+}
+
+.sidebar {
+  background: linear-gradient(180deg, #102a43, #071a2d);
+  color: #ffffff;
+  box-shadow: 4px 0 18px rgba(16, 42, 67, 0.12);
+}
+
+.brand {
+  padding: 22px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.brand svg {
+  color: #d4a84f;
+}
+
+.nav-menu button {
+  border-radius: 10px;
+  margin: 5px 10px;
+  transition: all 0.25s ease;
+}
+
+.nav-menu button:hover {
+  background: rgba(212,168,79,0.16);
+  color: #f4ca72;
+  transform: translateX(3px);
+}
+
+.nav-menu button.active {
+  background: linear-gradient(90deg, #d4a84f, #b8860b);
+  color: #102a43;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(212,168,79,0.2);
+}
+
+.main-content {
+  background: #f3f6fb;
+}
+
+.topbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e5eaf1;
+  box-shadow: 0 3px 12px rgba(15, 35, 60, 0.04);
+}
+
+.topbar h2 {
+  color: #102a43;
+  font-weight: 750;
+}
+
+.page-heading h2 {
+  color: #102a43;
+}
+
+.content-card,
+.stat-card,
+.customer-card {
+  background: #ffffff;
+  border: 1px solid #e8edf4;
+  border-radius: 15px;
+  box-shadow: 0 5px 18px rgba(16, 42, 67, 0.055);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.content-card:hover,
+.stat-card:hover,
+.customer-card:hover {
+  box-shadow: 0 9px 25px rgba(16, 42, 67, 0.10);
+}
+
+.stat-card {
+  border-top: 3px solid #d4a84f;
+}
+
+.stat-card h3 {
+  color: #64748b;
+}
+
+.stat-card h2,
+.stat-card strong {
+  color: #102a43;
+  font-weight: 750;
+}
+
+button.primary {
+  background: linear-gradient(135deg, #102a43, #164568);
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+button.primary:hover {
+  background: linear-gradient(135deg, #d4a84f, #b8860b);
+  color: #102a43;
+  transform: translateY(-1px);
+}
+
+button.secondary {
+  border-radius: 9px;
+}
+
+button.danger {
+  border-radius: 9px;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid #d8e0eb;
+  border-radius: 8px;
+  background: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #087e8b;
+  box-shadow: 0 0 0 3px rgba(8,126,139,0.10);
+}
+
+table th {
+  background: #102a43;
+  color: #ffffff;
+}
+
+table td {
+  border-bottom: 1px solid #edf1f6;
+}
+
+.chart-card h3,
+.content-card h2,
+.content-card h3 {
+  color: #102a43;
+}
+
+.sidebar-bottom {
+  border-top: 1px solid rgba(255,255,255,0.12);
+}
+
+@media (max-width: 768px) {
+  .content-card,
+  .stat-card,
+  .customer-card {
+    border-radius: 12px;
+  }
+
+  .topbar h2 {
+    font-size: 18px;
+  }
+}
+
+/* ===== SIDEBAR FOOTER FIX ===== */
+
+.sidebar-bottom {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 18px 20px;
+  overflow: hidden;
+}
+
+.sidebar-bottom p {
+  width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: 12px;
+  color: #e2e8f0;
+  margin-bottom: 12px;
+}
+
+.sidebar-bottom small {
+  display: inline-block;
+  color: #d4a84f;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.sidebar-bottom button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid rgba(212,168,79,0.5);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.08);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.sidebar-bottom button:hover {
+  background: #d4a84f;
+  color: #102a43;
+}
+/* ===== PREMIUM RENEWAL FOLLOW-UP CARDS ===== */
+
+.customer-card {
+  border-left: 4px solid #D4A84F;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 14px;
+  background: #ffffff;
+  box-shadow: 0 5px 16px rgba(16, 42, 67, 0.07);
+  transition: all 0.25s ease;
+}
+
+.customer-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(16, 42, 67, 0.12);
+}
+
+.customer-card h3 {
+  color: #102a43;
+  margin-bottom: 10px;
+}
+
+.customer-card p {
+  color: #475569;
+  margin: 6px 0;
+  font-size: 14px;
+}
+/* ===== PREMIUM CHART DESIGN ===== */
+
+.chart-card {
+  background: #ffffff;
+  border: 1px solid #e8edf4;
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 5px 18px rgba(16, 42, 67, 0.06);
+  transition: all 0.25s ease;
+}
+
+.chart-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(16, 42, 67, 0.11);
+}
+
+.chart-card h3 {
+  color: #102a43;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+/* ===== PREMIUM TABLE DESIGN ===== */
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+table th {
+  background: #102a43;
+  color: #ffffff;
+  padding: 13px 15px;
+  text-align: left;
+}
+
+table td {
+  padding: 12px 15px;
+  color: #334155;
+  border-bottom: 1px solid #edf1f6;
+}
+
+table tr:hover td {
+  background: #f8fafc;
+}
+
+table tr:last-child td {
+  border-bottom: none;
+}
+/* ===== PREMIUM BUTTON DESIGN ===== */
+
+button {
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-radius: 8px;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button.primary {
+  background: linear-gradient(135deg, #102a43, #164568);
+  color: #ffffff;
+  border: none;
+}
+
+button.primary:hover {
+  background: linear-gradient(135deg, #d4a84f, #b8860b);
+  color: #102a43;
+}
+
+button.secondary {
+  border: 1px solid #d4a84f;
+}
+
+button.danger:hover {
+  opacity: 0.9;
+}
+/* ===== PREMIUM LOGIN PAGE ===== */
+
+.login-container {
+  background: linear-gradient(135deg, #102a43, #164568);
+}
+
+.login-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
+  border-top: 5px solid #d4a84f;
+}
+
+.login-card h2 {
+  color: #102a43;
+  font-weight: 750;
+}
+
+.login-card button {
+  background: linear-gradient(135deg, #102a43, #164568);
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  padding: 12px;
+  font-weight: 600;
+}
+
+.login-card button:hover {
+  background: linear-gradient(135deg, #d4a84f, #b8860b);
+  color: #102a43;
+}
+
