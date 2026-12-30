@@ -1464,36 +1464,90 @@ const [reportType, setReportType] = useState('monthly')
     return false
   })
 // EMPLOYEE MONTH-WISE PERFORMANCE
+
 const employeeReportRows = employeeReports.map(emp => {
-  const selectedMonthPolicies = policies.filter(p => {
+  const parsePolicyDate = value => {
+    if (!value) return null
+
+    if (/^\d{2}-\d{2}-\d{4}$/.test(value)) {
+      const [day, month, year] = value.split('-').map(Number)
+      return new Date(year, month - 1, day)
+    }
+
+    const date = new Date(value)
+    return isNaN(date.getTime()) ? null : date
+  }
+
+  const selectedPeriodPolicies = policies.filter(p => {
     if (p.assignedTo !== emp.uid || !p.startDate) return false
 
-    const date = new Date(p.startDate)
+    const date = parsePolicyDate(p.startDate)
+    if (!date) return false
 
-    return (
-      date.getMonth() + 1 === Number(reportMonth) &&
-      date.getFullYear() === Number(reportYear)
-    )
+    if (reportType === 'monthly') {
+      return (
+        date.getMonth() + 1 === Number(reportMonth) &&
+        date.getFullYear() === Number(reportYear)
+      )
+    }
+
+    if (reportType === 'yearly') {
+      return date.getFullYear() === Number(reportYear)
+    }
+
+    if (reportType === 'custom') {
+      return (
+        (!customStartDate || date >= new Date(customStartDate + 'T00:00:00')) &&
+        (!customEndDate || date <= new Date(customEndDate + 'T23:59:59'))
+      )
+    }
+
+    return false
   })
 
-  const monthlyPremium = selectedMonthPolicies.reduce(
+  const periodPremium = selectedPeriodPolicies.reduce(
     (sum, p) => sum + Number(p.premium || 0),
     0
   )
 
   const monthlyTarget = Number(emp.monthlyTarget || 100000)
 
-  const achievement = monthlyTarget > 0
-    ? (monthlyPremium / monthlyTarget) * 100
+  let periodTarget = monthlyTarget
+
+  if (reportType === 'yearly') {
+    periodTarget = monthlyTarget * 12
+  }
+
+  if (reportType === 'custom' && customStartDate && customEndDate) {
+    const start = new Date(customStartDate + 'T00:00:00')
+    const end = new Date(customEndDate + 'T00:00:00')
+
+    const months =
+      (end.getFullYear() - start.getFullYear()) * 12 +
+      end.getMonth() - start.getMonth() + 1
+
+    periodTarget = monthlyTarget * Math.max(months, 1)
+  }
+
+  const achievement = periodTarget > 0
+    ? (periodPremium / periodTarget) * 100
     : 0
 
   return {
     ...emp,
-    monthlyPremium,
+    monthlyPremium: periodPremium,
+    monthlyTarget: periodTarget,
+    periodPremium,
+    periodTarget,
     achievement,
-    remainingTarget: Math.max(monthlyTarget - monthlyPremium, 0)
+    remainingTarget: Math.max(periodTarget - periodPremium, 0)
   }
 })
+
+
+  
+
+  
   const reportPremium = reportPolicies.reduce(
     (sum, p) => sum + Number(p.premium || 0), 0
   )
@@ -2582,8 +2636,20 @@ const handleExportExcel = () => {
           <th>Policies</th>
           <th>Premium</th>
           <th>Commission</th>
-          <th>Monthly Premium</th>
-          <th>Monthly Target</th>
+          <th>
+  {reportType === 'yearly'
+    ? 'Yearly Premium'
+    : reportType === 'custom'
+      ? 'Period Premium'
+      : 'Monthly Premium'}
+</th>
+<th>
+  {reportType === 'yearly'
+    ? 'Yearly Target'
+    : reportType === 'custom'
+      ? 'Period Target'
+      : 'Monthly Target'}
+</th>
           <th>Achievement</th>
         </tr>
       </thead>
@@ -2596,8 +2662,8 @@ const handleExportExcel = () => {
             <td>{emp.policies}</td>
             <td>₹{emp.premium.toLocaleString('en-IN')}</td>
             <td>₹{emp.commission.toLocaleString('en-IN')}</td>
-            <td>₹{emp.monthlyPremium.toLocaleString('en-IN')}</td>
-            <td>₹{emp.monthlyTarget.toLocaleString('en-IN')}</td>
+            <td>₹{emp.periodPremium.toLocaleString('en-IN')}</td>
+<td>₹{emp.periodTarget.toLocaleString('en-IN')}</td>
             <td>
               <div className="achievement-info">
                 <strong>{emp.achievement.toFixed(1)}%</strong>
@@ -2742,17 +2808,26 @@ const handleExportExcel = () => {
             />
           </div>
 
-          <h4>Monthly Sales Target</h4>
-          <p>Target: ₹{emp.monthlyTarget.toLocaleString('en-IN')}</p>
-          <p>Achieved: ₹{emp.monthlyPremium.toLocaleString('en-IN')}</p>
-          <p>Achievement: {emp.achievement.toFixed(1)}%</p>
-          <p>Remaining: ₹{emp.remainingTarget.toLocaleString('en-IN')}</p>
+          
+<h4>
+  {reportType === 'yearly'
+    ? 'Yearly Sales Target'
+    : reportType === 'custom'
+      ? 'Custom Period Sales Target'
+      : 'Monthly Sales Target'}
+</h4>
 
-          <h4>
-            Status: {emp.monthlyPremium >= emp.monthlyTarget
-              ? 'Target Achieved'
-              : 'Target Pending'}
-          </h4>
+<p>Target: ₹{emp.periodTarget.toLocaleString('en-IN')}</p>
+<p>Achieved: ₹{emp.periodPremium.toLocaleString('en-IN')}</p>
+<p>Achievement: {emp.achievement.toFixed(1)}%</p>
+<p>Remaining: ₹{emp.remainingTarget.toLocaleString('en-IN')}</p>
+
+<h4>
+  Status: {emp.periodPremium >= emp.periodTarget
+    ? 'Target Achieved'
+    : 'Target Pending'}
+</h4>
+
 
           <h4>Policy Details</h4>
 
