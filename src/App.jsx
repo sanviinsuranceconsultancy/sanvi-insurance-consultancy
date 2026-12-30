@@ -241,6 +241,219 @@ export default function App() {
 
   pdf.save('Sanvi_Premium_Report.pdf')
 }
+// EMPLOYEE WISE EXCEL EXPORT
+const handleEmployeeExcelExport = (emp) => {
+  const empPolicies = policies.filter(
+    policy => policy.assignedTo === emp.uid
+  )
+
+  const excelData = empPolicies.map((policy, index) => ({
+    'Sr No': index + 1,
+    'Employee Name': emp.name,
+    'Customer Name': policy.customerName || '',
+    'Policy Number': policy.policyNumber || '',
+    'Company': policy.company || '',
+    'Start Date': policy.startDate || '',
+    'Premium': Number(policy.premium || 0),
+    'Commission': Number(policy.commission || 0)
+  }))
+
+  const worksheet = XLSX.utils.json_to_sheet(excelData)
+  const workbook = XLSX.utils.book_new()
+
+  XLSX.utils.book_append_sheet(workbook, worksheet, 'Employee Report')
+
+  XLSX.writeFile(
+    workbook,
+    `${emp.name}_Insurance_Report.xlsx`
+  )
+}
+// INDIVIDUAL EMPLOYEE PDF EXPORT
+const handleEmployeePDFExport = (emp) => {
+  const pdf = new jsPDF()
+
+  const empPolicies = policies.filter(
+    policy => policy.assignedTo === emp.uid
+  )
+
+  pdf.setFillColor(242, 247, 255)
+  pdf.rect(0, 0, 210, 297, 'F')
+
+  pdf.setDrawColor(20, 65, 120)
+  pdf.rect(7, 7, 196, 283)
+
+  pdf.setFont('helvetica', 'bold')
+  pdf.setFontSize(17)
+  pdf.setTextColor(15, 45, 85)
+  pdf.text('SANVI INSURANCE CONSULTANCY', 105, 22, {
+    align: 'center'
+  })
+
+  pdf.setFontSize(14)
+  pdf.text('EMPLOYEE PERFORMANCE REPORT', 105, 34, {
+    align: 'center'
+  })
+
+  pdf.setFontSize(11)
+  pdf.text(`Employee Name: ${emp.name}`, 15, 48)
+
+  pdf.setFont('helvetica', 'normal')
+  pdf.setFontSize(10)
+
+  pdf.text(`Total Customers: ${emp.customers}`, 15, 60)
+  pdf.text(`Total Policies: ${emp.policies}`, 15, 68)
+  pdf.text(`Total Premium: Rs. ${Number(emp.premium || 0).toLocaleString('en-IN')}`, 15, 76)
+  pdf.text(`Total Commission: Rs. ${Number(emp.commission || 0).toLocaleString('en-IN')}`, 15, 84)
+
+  pdf.text(`Monthly Target: Rs. ${Number(emp.monthlyTarget || 0).toLocaleString('en-IN')}`, 110, 60)
+  pdf.text(`Monthly Achieved: Rs. ${Number(emp.monthlyPremium || 0).toLocaleString('en-IN')}`, 110, 68)
+  pdf.text(`Achievement: ${Number(emp.achievement || 0).toFixed(1)}%`, 110, 76)
+  pdf.text(`Remaining: Rs. ${Number(emp.remainingTarget || 0).toLocaleString('en-IN')}`, 110, 84)
+
+  autoTable(pdf, {
+    startY: 95,
+    head: [[
+      'Customer',
+      'Policy No',
+      'Company',
+      'Premium',
+      'Commission'
+    ]],
+    body: empPolicies.map(policy => [
+      policy.customerName || '',
+      policy.policyNumber || '',
+      policy.company || '',
+      'Rs. ' + Number(policy.premium || 0).toLocaleString('en-IN'),
+      'Rs. ' + Number(policy.commission || 0).toLocaleString('en-IN')
+    ]),
+    theme: 'grid',
+    styles: { fontSize: 8, cellPadding: 3 },
+    headStyles: {
+      fillColor: [20, 65, 120],
+      textColor: [255, 255, 255]
+    }
+  })
+
+  const fileName = String(emp.name || 'Employee').replace(/[^a-z0-9]/gi, '_')
+  pdf.save(`${fileName}_Performance_Report.pdf`)
+}
+// COMMON ALL EMPLOYEES EXCEL EXPORT
+// COMMON ALL EMPLOYEES PDF EXPORT
+const handleAllEmployeesPDFExport = () => {
+  const pdf = new jsPDF()
+
+  pdf.setFillColor(242, 247, 255)
+  pdf.rect(0, 0, 210, 297, 'F')
+
+  pdf.setDrawColor(20, 65, 120)
+  pdf.rect(7, 7, 196, 283)
+
+  pdf.setFont('helvetica', 'bold')
+  pdf.setFontSize(17)
+  pdf.setTextColor(15, 45, 85)
+  pdf.text('SANVI INSURANCE CONSULTANCY', 105, 22, {
+    align: 'center'
+  })
+
+  pdf.setFontSize(14)
+  pdf.text('ALL EMPLOYEES REPORT', 105, 34, {
+    align: 'center'
+  })
+
+  autoTable(pdf, {
+    startY: 45,
+    head: [[
+      'Employee',
+      'Customers',
+      'Policies',
+      'Premium',
+      'Commission'
+    ]],
+    body: employeeReportRows.map(emp => [
+      emp.name || '',
+      emp.customers || 0,
+      emp.policies || 0,
+      'Rs. ' + Number(emp.premium || 0).toLocaleString('en-IN'),
+      'Rs. ' + Number(emp.commission || 0).toLocaleString('en-IN')
+    ]),
+    theme: 'grid',
+    styles: {
+      fontSize: 8,
+      cellPadding: 3
+    },
+    headStyles: {
+      fillColor: [20, 65, 120],
+      textColor: [255, 255, 255]
+    }
+  })
+
+  autoTable(pdf, {
+    startY: pdf.lastAutoTable.finalY + 12,
+    head: [[
+      'Employee',
+      'Target',
+      'Achieved',
+      'Achievement'
+    ]],
+    body: employeeReportRows.map(emp => [
+      emp.name || '',
+      'Rs. ' + Number(emp.monthlyTarget || 0).toLocaleString('en-IN'),
+      'Rs. ' + Number(emp.monthlyPremium || 0).toLocaleString('en-IN'),
+      Number(emp.achievement || 0).toFixed(1) + '%'
+    ]),
+    theme: 'grid',
+    styles: {
+      fontSize: 8,
+      cellPadding: 3
+    },
+    headStyles: {
+      fillColor: [20, 65, 120],
+      textColor: [255, 255, 255]
+    }
+  })
+
+  pdf.save('Sanvi_All_Employees_Report.pdf')
+}
+const handleAllEmployeesExcelExport = () => {
+  const summaryData = employeeReportRows.map(emp => ({
+    'Employee Name': emp.name,
+    'Total Customers': emp.customers,
+    'Total Policies': emp.policies,
+    'Total Premium': emp.premium,
+    'Total Commission': emp.commission,
+    'Monthly Target': emp.monthlyTarget,
+    'Monthly Achieved': emp.monthlyPremium,
+    'Achievement (%)': Number(emp.achievement || 0).toFixed(1),
+    'Remaining Target': emp.remainingTarget
+  }))
+
+  const policyData = policies.map((policy, index) => {
+    const employee = employees.find(
+      emp => emp.uid === policy.assignedTo
+    )
+
+    return {
+      'Sr No': index + 1,
+      'Employee Name': employee?.name || 'Unassigned',
+      'Customer Name': policy.customerName || '',
+      'Policy Number': policy.policyNumber || '',
+      'Company': policy.company || '',
+      'Start Date': policy.startDate || '',
+      'Premium': Number(policy.premium || 0),
+      'Commission': Number(policy.commission || 0)
+    }
+  })
+
+  const workbook = XLSX.utils.book_new()
+
+  const summarySheet = XLSX.utils.json_to_sheet(summaryData)
+  const policySheet = XLSX.utils.json_to_sheet(policyData)
+
+  XLSX.utils.book_append_sheet(workbook, summarySheet, 'Employee Summary')
+  XLSX.utils.book_append_sheet(workbook, policySheet, 'All Policies')
+
+  XLSX.writeFile(workbook, 'Sanvi_All_Employees_Report.xlsx')
+}
   const [role, setRole] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -2563,17 +2776,38 @@ const handleExportExcel = () => {
           {emp.policies === 0 && (
             <p>No policies available.</p>
           )}
+                    <div className="report-actions">
+            <button
+              className="primary"
+              onClick={() => handleEmployeeExcelExport(emp)}
+            >
+              Export Excel
+            </button>
+
+            <button
+              className="primary"
+              onClick={() => handleEmployeePDFExport(emp)}
+            >
+              Download PDF
+            </button>
+          </div>
         </div>
       ))}
       <div className="report-actions">
-        <button onClick={handleExportExcel}>
-          Export Excel
-        </button>
+  <button
+    className="primary"
+    onClick={handleAllEmployeesExcelExport}
+  >
+    Export All Employees Excel
+  </button>
 
-        <button onClick={downloadPDFReport}>
-          Download PDF
-        </button>
-            </div>
+  <button
+    className="primary"
+    onClick={handleAllEmployeesPDFExport}
+  >
+    Download All Employees PDF
+  </button>
+</div>
 
     </div>
   </section>
