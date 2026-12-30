@@ -1966,6 +1966,68 @@ const handleExportExcel = () => {
     </div>
   )}
 </div>
+
+            {/* PENDING FOLLOW-UP DASHBOARD */}
+<div className="content-card">
+  <h2>Pending Renewal Follow-ups</h2>
+
+  <div className="stats-grid">
+    <Stat
+      icon={<FileText />}
+      label="Overdue Follow-ups"
+      value={policies.filter(policy =>
+        policy.nextFollowUpDate &&
+        policy.nextFollowUpDate < new Date().toISOString().slice(0, 10) &&
+        policy.renewalFollowUpStatus !== 'Renewed' &&
+        policy.renewalFollowUpStatus !== 'Not Interested'
+      ).length}
+    />
+
+    <Stat
+      icon={<FileText />}
+      label="Today's Follow-ups"
+      value={policies.filter(policy =>
+        policy.nextFollowUpDate === new Date().toISOString().slice(0, 10) &&
+        policy.renewalFollowUpStatus !== 'Renewed' &&
+        policy.renewalFollowUpStatus !== 'Not Interested'
+      ).length}
+    />
+
+    <Stat
+      icon={<FileText />}
+      label="Upcoming Follow-ups (7 Days)"
+      value={policies.filter(policy => {
+        if (!policy.nextFollowUpDate) return false
+
+        const today = new Date()
+        today.setHours(0, 0, 0, 0)
+
+        const followDate = new Date(policy.nextFollowUpDate)
+        const days = Math.ceil((followDate - today) / 86400000)
+
+        return days > 0 &&
+          days <= 7 &&
+          policy.renewalFollowUpStatus !== 'Renewed' &&
+          policy.renewalFollowUpStatus !== 'Not Interested'
+      }).length}
+    />
+  </div>
+
+  {policies
+    .filter(policy =>
+      policy.nextFollowUpDate &&
+      policy.renewalFollowUpStatus !== 'Renewed' &&
+      policy.renewalFollowUpStatus !== 'Not Interested'
+    )
+    .map(policy => (
+      <div className="customer-card" key={policy.id}>
+        <h3>{policy.customerName}</h3>
+        <p>Policy No: {policy.policyNumber}</p>
+        <p>Follow-up Date: {policy.nextFollowUpDate}</p>
+        <p>Status: {policy.renewalFollowUpStatus || 'Pending'}</p>
+      </div>
+    ))}
+</div>
               <h2>Dashboard</h2>
               <p>Welcome to Sanvi Insurance Consultancy</p>
             </div>
@@ -2171,67 +2233,6 @@ if (daysLeft > 90) return null
 
             
 
-            {/* PENDING FOLLOW-UP DASHBOARD */}
-<div className="content-card">
-  <h2>Pending Renewal Follow-ups</h2>
-
-  <div className="stats-grid">
-    <Stat
-      icon={<FileText />}
-      label="Overdue Follow-ups"
-      value={policies.filter(policy =>
-        policy.nextFollowUpDate &&
-        policy.nextFollowUpDate < new Date().toISOString().slice(0, 10) &&
-        policy.renewalFollowUpStatus !== 'Renewed' &&
-        policy.renewalFollowUpStatus !== 'Not Interested'
-      ).length}
-    />
-
-    <Stat
-      icon={<FileText />}
-      label="Today's Follow-ups"
-      value={policies.filter(policy =>
-        policy.nextFollowUpDate === new Date().toISOString().slice(0, 10) &&
-        policy.renewalFollowUpStatus !== 'Renewed' &&
-        policy.renewalFollowUpStatus !== 'Not Interested'
-      ).length}
-    />
-
-    <Stat
-      icon={<FileText />}
-      label="Upcoming Follow-ups (7 Days)"
-      value={policies.filter(policy => {
-        if (!policy.nextFollowUpDate) return false
-
-        const today = new Date()
-        today.setHours(0, 0, 0, 0)
-
-        const followDate = new Date(policy.nextFollowUpDate)
-        const days = Math.ceil((followDate - today) / 86400000)
-
-        return days > 0 &&
-          days <= 7 &&
-          policy.renewalFollowUpStatus !== 'Renewed' &&
-          policy.renewalFollowUpStatus !== 'Not Interested'
-      }).length}
-    />
-  </div>
-
-  {policies
-    .filter(policy =>
-      policy.nextFollowUpDate &&
-      policy.renewalFollowUpStatus !== 'Renewed' &&
-      policy.renewalFollowUpStatus !== 'Not Interested'
-    )
-    .map(policy => (
-      <div className="customer-card" key={policy.id}>
-        <h3>{policy.customerName}</h3>
-        <p>Policy No: {policy.policyNumber}</p>
-        <p>Follow-up Date: {policy.nextFollowUpDate}</p>
-        <p>Status: {policy.renewalFollowUpStatus || 'Pending'}</p>
-      </div>
-    ))}
-</div>
             {/* PROFESSIONAL CHARTS */}
             <div className="charts-grid">
 
