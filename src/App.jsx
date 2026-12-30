@@ -2045,6 +2045,24 @@ const handleExportExcel = () => {
                 label="Total Policies"
                 value={policies.length}
               />
+              <Stat
+  icon={<FileText />}
+  label="Total Active Policies"
+  value={policies.filter(policy => {
+    if (!policy.startDate || !policy.endDate) return false
+
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    const startDate = new Date(policy.startDate)
+    const endDate = new Date(policy.endDate)
+
+    return !isNaN(startDate.getTime()) &&
+      !isNaN(endDate.getTime()) &&
+      startDate <= today &&
+      endDate >= today
+  }).length}
+/>
 
               <Stat
                 icon={<IndianRupee />}
