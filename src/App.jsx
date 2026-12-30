@@ -2660,23 +2660,75 @@ if (daysLeft > 90) return null
                     required
                   />
 
-                  <Field
-                    label="Insurance Company"
-                    value={policyForm.company}
-                    onChange={v => setPolicyForm({
-                      ...policyForm,
-                      company: v
-                    })}
-                  />
+                  <div className="form-group">
+  <label>Insurance Company</label>
+  <input
+    list="insuranceCompanies"
+    placeholder="Select or type company name"
+    value={policyForm.company}
+    onChange={e => setPolicyForm({
+      ...policyForm,
+      company: e.target.value
+    })}
+  />
 
-                  <Field
-                    label="Policy Type"
-                    value={policyForm.type}
-                    onChange={v => setPolicyForm({
-                      ...policyForm,
-                      type: v
-                    })}
-                  />
+  <datalist id="insuranceCompanies">
+    <option value="ICICI Lombard" />
+    <option value="HDFC ERGO" />
+    <option value="Bajaj Allianz General Insurance" />
+    <option value="Tata AIG" />
+    <option value="SBI General Insurance" />
+    <option value="Reliance General Insurance" />
+    <option value="Chola MS" />
+    <option value="ACKO" />
+    <option value="Go Digit" />
+    <option value="New India Assurance" />
+    <option value="United India Insurance" />
+    <option value="National Insurance" />
+    <option value="Oriental Insurance" />
+    <option value="Star Health" />
+    <option value="Care Health" />
+    <option value="Niva Bupa" />
+    <option value="Aditya Birla Health" />
+    <option value="LIC" />
+    <option value="HDFC Life" />
+    <option value="ICICI Prudential Life" />
+    <option value="SBI Life" />
+    <option value="Max Life" />
+    <option value="Tata AIA" />
+    <option value="Kotak Life" />
+  </datalist>
+</div>
+
+                 <div className="form-group">
+  <label>Policy Type</label>
+  <input
+    list="insuranceTypes"
+    placeholder="Select or type policy type"
+    value={policyForm.type}
+    onChange={e => setPolicyForm({
+      ...policyForm,
+      type: e.target.value
+    })}
+  />
+
+  <datalist id="insuranceTypes">
+    <option value="Motor Insurance" />
+    <option value="Health Insurance" />
+    <option value="Term Life Insurance" />
+    <option value="Life Insurance" />
+    <option value="Personal Accident Insurance" />
+    <option value="Travel Insurance" />
+    <option value="Home Insurance" />
+    <option value="Commercial Insurance" />
+    <option value="Two Wheeler Insurance" />
+    <option value="Car Insurance" />
+    <option value="Fire Insurance" />
+    <option value="Marine Insurance" />
+    <option value="Group Health Insurance" />
+    <option value="Other" />
+  </datalist>
+</div>
 
                   <Field
                     label="Premium Amount"
