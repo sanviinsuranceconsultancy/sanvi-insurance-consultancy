@@ -2962,6 +2962,7 @@ const handleExportExcel = () => {
                   <p>Policy No: {policy.policyNumber}</p>
                   <p>Company: {policy.company}</p>
                   <p>Start Date: {policy.startDate || '-'}</p>
+                  <p>End Date: {policy.endDate || '-'}</p>
                 </div>
 
                 <div>
