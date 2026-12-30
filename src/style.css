@@ -2000,4 +2000,59 @@ button.danger:hover {
     gap: 8px;
   }
 }
+/* ===== FINAL MOBILE LOGO CROP FIX ===== */
+
+@media (max-width: 768px) {
+  .login-brand-image {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    display: block !important;
+  }
+
+  .login-brand-panel {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+}
+/* ===== SANVI MOBILE BRAND PANEL CORRECTION ===== */
+
+@media screen and (max-width: 850px) {
+
+  .login-shell {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .login-brand-panel {
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 12px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  .login-brand-image {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    object-position: center !important;
+  }
+
+  .login-card-premium {
+    width: 100% !important;
+    padding: 30px 20px !important;
+  }
+
+}
 
