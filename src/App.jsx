@@ -1997,6 +1997,85 @@ const handleExportExcel = () => {
               />
 
             </div>
+            {/* RENEWAL DUE DASHBOARD */}
+<div className="content-card">
+  <h2>Policy Renewal Reminders</h2>
+
+  <div className="stats-grid">
+    <Stat
+      icon={<FileText />}
+      label="Expired Policies"
+      value={policies.filter(policy => {
+        if (!policy.endDate) return false
+        const d = new Date(policy.endDate)
+        return !isNaN(d.getTime()) && d < new Date(new Date().toDateString())
+      }).length}
+    />
+
+    <Stat
+      icon={<FileText />}
+      label="Renewal Due Within 30 Days"
+      value={policies.filter(policy => {
+        if (!policy.endDate) return false
+        const d = new Date(policy.endDate)
+        if (isNaN(d.getTime())) return false
+        const today = new Date()
+        today.setHours(0, 0, 0, 0)
+        const days = Math.ceil((d - today) / 86400000)
+        return days >= 0 && days <= 30
+      }).length}
+    />
+  </div>
+
+  {policies.map(policy => {
+    if (!policy.endDate) return null
+
+    let endDate
+
+    if (/^\d{2}-\d{2}-\d{4}$/.test(policy.endDate)) {
+      const [day, month, year] = policy.endDate.split('-').map(Number)
+      endDate = new Date(year, month - 1, day)
+    } else {
+      endDate = new Date(policy.endDate)
+    }
+
+    if (isNaN(endDate.getTime())) return null
+
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    const daysLeft = Math.ceil(
+      (endDate - today) / 86400000
+    )
+
+    if (daysLeft > 30) return null
+
+    const status = daysLeft < 0
+      ? 'Expired'
+      : daysLeft <= 7
+        ? 'Due Within 7 Days'
+        : daysLeft <= 15
+          ? 'Due Within 15 Days'
+          : 'Due Within 30 Days'
+
+    return (
+      <div className="customer-card" key={policy.id}>
+        <h3>{policy.customerName}</h3>
+        <p>Policy No: {policy.policyNumber}</p>
+        <p>Company: {policy.company}</p>
+        <p>End Date: {policy.endDate}</p>
+        <p><b>Status:</b> {status}</p>
+        <p>
+          <b>
+            {daysLeft < 0
+              ? `Expired ${Math.abs(daysLeft)} days ago`
+              : `${daysLeft} days remaining`}
+          </b>
+        </p>
+      </div>
+    )
+  })}
+</div>
 
 
 
