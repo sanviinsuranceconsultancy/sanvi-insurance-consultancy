@@ -2012,7 +2012,25 @@ const handleExportExcel = () => {
       }).length}
     />
 
-    <Stat
+    
+      <Stat
+  icon={<FileText />}
+  label="Upcoming Renewals (Next 90 Days)"
+  value={policies.filter(policy => {
+    if (!policy.endDate) return false
+
+    const d = new Date(policy.endDate)
+    if (isNaN(d.getTime())) return false
+
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    const days = Math.ceil((d - today) / 86400000)
+
+    return days >= 0 && days <= 90
+  }).length}
+/>
+      <Stat
       icon={<FileText />}
       label="Renewal Due Within 30 Days"
       value={policies.filter(policy => {
@@ -2048,7 +2066,7 @@ const handleExportExcel = () => {
       (endDate - today) / 86400000
     )
 
-    if (daysLeft > 30) return null
+if (daysLeft > 90) return null
 
     const status = daysLeft < 0
       ? 'Expired'
@@ -2056,7 +2074,7 @@ const handleExportExcel = () => {
         ? 'Due Within 7 Days'
         : daysLeft <= 15
           ? 'Due Within 15 Days'
-          : 'Due Within 30 Days'
+          : 'Due Within 90 Days'
 
     return (
       <div className="customer-card" key={policy.id}>
