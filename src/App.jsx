@@ -2523,6 +2523,37 @@ const handleExportExcel = () => {
                         <p><b>Commission:</b> ₹{policy.commission}</p>
 <p><b>Policy Start Date:</b> {policy.startDate || 'Not Available'}</p>
 <p><b>Policy End Date:</b> {policy.endDate || 'Not Available'}</p>
+<button
+  className="primary"
+  onClick={() => {
+    let phone = String(selectedCustomer.mobile || '').replace(/\D/g, '')
+
+    if (phone.length === 10) {
+      phone = '91' + phone
+    }
+
+    if (phone.length < 10) {
+      alert('Customer mobile number is not valid')
+      return
+    }
+
+    const message =
+      `नमस्कार ${selectedCustomer.name},\n\n` +
+      `आपल्या Insurance Policy Renewal ची तारीख जवळ आली आहे.\n\n` +
+      `Policy Number: ${policy.policyNumber}\n` +
+      `Company: ${policy.company}\n` +
+      `Policy End Date: ${policy.endDate || '-'}\n\n` +
+      `कृपया आपली Policy वेळेत Renew करून घ्यावी.\n\n` +
+      `Sanvi Insurance Consultancy`
+
+    window.open(
+      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+      '_blank'
+    )
+  }}
+>
+  WhatsApp Renewal Reminder
+</button>
                       </div>
                     ))}
 
