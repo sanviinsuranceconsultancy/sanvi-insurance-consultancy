@@ -1189,7 +1189,57 @@ const handleEmployeeStatus = async emp => {
     alert(err.message)
   }
 }
+// CHANGE / RESET EMPLOYEE PASSWORD
+const handleEmployeePassword = async (emp, mode) => {
+  try {
+    let newPassword = ''
 
+    if (mode === 'change') {
+      newPassword = prompt(`Enter new password for ${emp.name}`)
+
+      if (newPassword === null) return
+    } else {
+      newPassword = 'Sanvi@' + Math.random().toString(36).slice(-8)
+    }
+
+    if (newPassword.length < 6) {
+      alert('Password must be at least 6 characters')
+      return
+    }
+
+    const currentUser = auth.currentUser
+    if (!currentUser) throw new Error('Please login again')
+
+    const token = await currentUser.getIdToken()
+
+    const response = await fetch(
+      `https://sanvi-insurance-consultancy.onrender.com/api/employees/${emp.uid}/password`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ newPassword })
+      }
+    )
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Password update failed')
+    }
+
+    if (mode === 'reset') {
+      alert(`Password Reset Successful!\nNew Password: ${newPassword}`)
+    } else {
+      alert('Employee password changed successfully!')
+    }
+
+  } catch (err) {
+    alert(err.message)
+  }
+}
   // Dashboard calculations
   const totalPremium = useMemo(
     () => policies.reduce(
@@ -3034,22 +3084,30 @@ const handleExportExcel = () => {
     }))
   }
 />
-<Field
-  label="Password"
-  type="password"
-  value={employeeForm.password}
-  onChange={v => setEmployeeForm({
-    ...employeeForm,
-    password: v
-  })}
-  required
-/>
+
 <button
   className="primary"
   onClick={() => handleUpdateEmployeeTarget(emp)}
 >
   Save Target
 </button>
+<div className="employee-password-actions">
+
+  <button
+    className="primary"
+    onClick={() => handleEmployeePassword(emp, 'change')}
+  >
+    Change Password
+  </button>
+
+  <button
+    className="danger"
+    onClick={() => handleEmployeePassword(emp, 'reset')}
+  >
+    Reset Password
+  </button>
+
+</div>
                   <button
                     className={emp.active ? 'danger' : 'primary'}
                     onClick={() => handleEmployeeStatus(emp)}

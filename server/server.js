@@ -454,19 +454,19 @@ app.patch('/api/employees/:uid/target', verifyOwner, async (req, res) => {
     })
   }
 })
-app.patch('/api/employees/:uid/status', verifyOwner, async (req, res) => {
+// CHANGE EMPLOYEE PASSWORD
+app.patch('/api/employees/:uid/password', verifyOwner, async (req, res) => {
   try {
-    const { active } = req.body
     const { uid } = req.params
+    const { newPassword } = req.body
 
-    if (typeof active !== 'boolean') {
+    if (!newPassword || newPassword.length < 6) {
       return res.status(400).json({
-        error: 'Invalid employee status'
+        error: 'Password must be at least 6 characters'
       })
     }
 
-    const employeeRef = db.collection('users').doc(uid)
-    const employeeDoc = await employeeRef.get()
+    const employeeDoc = await db.collection('users').doc(uid).get()
 
     if (!employeeDoc.exists || employeeDoc.data().role !== 'employee') {
       return res.status(404).json({
@@ -474,22 +474,20 @@ app.patch('/api/employees/:uid/status', verifyOwner, async (req, res) => {
       })
     }
 
-    await employeeRef.update({
-      active: active
+    await auth.updateUser(uid, {
+      password: newPassword
     })
 
     res.json({
       success: true,
-      message: active
-        ? 'Employee activated successfully'
-        : 'Employee deactivated successfully'
+      message: 'Employee password updated successfully'
     })
 
   } catch (error) {
-    console.error('Employee status update error:', error)
+    console.error('Employee password update error:', error)
 
     res.status(500).json({
-      error: 'Unable to update employee status'
+      error: error.message || 'Unable to update employee password'
     })
   }
 })
