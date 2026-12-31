@@ -151,6 +151,20 @@ export default function App() {
   }
 
   // Company Heading
+  <div className="dashboard-welcome-banner">
+  <div className="welcome-content">
+    <span className="welcome-tag">SANVI INSURANCE CONSULTANCY</span>
+    <h1>Welcome to Your Dashboard</h1>
+    <p>
+      Manage your customers, insurance policies and business performance
+      all in one place.
+    </p>
+  </div>
+
+  <div className="welcome-icon">
+    <ShieldCheck size={90} />
+  </div>
+</div>
   pdf.setFont('helvetica', 'bold')
   pdf.setFontSize(17)
   pdf.setTextColor(15, 45, 85)
@@ -1930,10 +1944,79 @@ const handleExportExcel = () => {
         )}
 
         {/* DASHBOARD */}
-        {activeView === 'dashboard' && (
-          <section>
+{activeView === 'dashboard' && (
+  <section>
 
-            <div className="page-heading">
+    <div className="page-heading">
+      <h2>Dashboard</h2>
+      <p>Welcome to Sanvi Insurance Consultancy</p>
+    </div>
+    {/* PREMIUM DASHBOARD WELCOME BANNER */}
+      <div className="stats-grid">
+
+              <Stat
+                icon={<Users />}
+                label="Total Customers"
+                value={customers.length}
+              />
+
+              <Stat
+                icon={<FileText />}
+                label="Total Policies"
+                value={policies.length}
+              />
+              <Stat
+  icon={<FileText />}
+  label="Total Active Policies"
+  value={policies.filter(policy => {
+    if (!policy.startDate || !policy.endDate) return false
+
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    const startDate = new Date(policy.startDate)
+    const endDate = new Date(policy.endDate)
+
+    return !isNaN(startDate.getTime()) &&
+      !isNaN(endDate.getTime()) &&
+      startDate <= today &&
+      endDate >= today
+  }).length}
+/>
+
+              <Stat
+                icon={<IndianRupee />}
+                label="Total Premium"
+                value={'₹' + totalPremium.toLocaleString('en-IN')}
+              />
+
+              <Stat
+                icon={<IndianRupee />}
+                label="Total Commission"
+                value={'₹' + totalCommission.toLocaleString('en-IN')}
+              />
+
+            </div>
+<div className="dashboard-welcome-banner">
+  <div className="welcome-content">
+    <span className="welcome-tag">
+      SANVI INSURANCE CONSULTANCY
+    </span>
+
+    <h1>Welcome to Your Dashboard</h1>
+
+    <p>
+      Manage your customers, insurance policies and business performance
+      all in one place.
+    </p>
+  </div>
+
+  <div className="welcome-icon">
+    <FileText size={90} />
+  </div>
+</div>
+
+            
               {/* DASHBOARD DATE FILTER */}
 <div className="content-card">
   <h3>Dashboard Date Filter</h3>
@@ -1971,7 +2054,7 @@ const handleExportExcel = () => {
 <div className="content-card">
   <h2>Pending Renewal Follow-ups</h2>
 
-  <div className="stats-grid">
+  <div className="pending-followup-grid">
     <Stat
       icon={<FileText />}
       label="Overdue Follow-ups"
@@ -2028,225 +2111,9 @@ const handleExportExcel = () => {
       </div>
     ))}
 </div>
-              <h2>Dashboard</h2>
-              <p>Welcome to Sanvi Insurance Consultancy</p>
-            </div>
 
-            <div className="stats-grid">
 
-              <Stat
-                icon={<Users />}
-                label="Total Customers"
-                value={customers.length}
-              />
-
-              <Stat
-                icon={<FileText />}
-                label="Total Policies"
-                value={policies.length}
-              />
-              <Stat
-  icon={<FileText />}
-  label="Total Active Policies"
-  value={policies.filter(policy => {
-    if (!policy.startDate || !policy.endDate) return false
-
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-
-    const startDate = new Date(policy.startDate)
-    const endDate = new Date(policy.endDate)
-
-    return !isNaN(startDate.getTime()) &&
-      !isNaN(endDate.getTime()) &&
-      startDate <= today &&
-      endDate >= today
-  }).length}
-/>
-
-              <Stat
-                icon={<IndianRupee />}
-                label="Total Premium"
-                value={'₹' + totalPremium.toLocaleString('en-IN')}
-              />
-
-              <Stat
-                icon={<IndianRupee />}
-                label="Total Commission"
-                value={'₹' + totalCommission.toLocaleString('en-IN')}
-              />
-
-            </div>
-            {/* RENEWAL DUE DASHBOARD */}
-<div className="content-card">
-  <h2>Policy Renewal Reminders</h2>
-
-  <div className="stats-grid">
-    <Stat
-      icon={<FileText />}
-      label="Expired Policies"
-      value={policies.filter(policy => {
-        if (!policy.endDate) return false
-        const d = new Date(policy.endDate)
-        return !isNaN(d.getTime()) && d < new Date(new Date().toDateString())
-      }).length}
-    />
-
-    
-      <Stat
-  icon={<FileText />}
-  label="Upcoming Renewals (Next 90 Days)"
-  value={policies.filter(policy => {
-    if (!policy.endDate) return false
-
-    const d = new Date(policy.endDate)
-    if (isNaN(d.getTime())) return false
-
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-
-    const days = Math.ceil((d - today) / 86400000)
-
-    return days >= 0 && days <= 90
-  }).length}
-/>
-      <Stat
-      icon={<FileText />}
-      label="Renewal Due Within 30 Days"
-      value={policies.filter(policy => {
-        if (!policy.endDate) return false
-        const d = new Date(policy.endDate)
-        if (isNaN(d.getTime())) return false
-        const today = new Date()
-        today.setHours(0, 0, 0, 0)
-        const days = Math.ceil((d - today) / 86400000)
-        return days >= 0 && days <= 30
-      }).length}
-    />
-  </div>
-
-  {policies.map(policy => {
-    if (!policy.endDate) return null
-
-    let endDate
-
-    if (/^\d{2}-\d{2}-\d{4}$/.test(policy.endDate)) {
-      const [day, month, year] = policy.endDate.split('-').map(Number)
-      endDate = new Date(year, month - 1, day)
-    } else {
-      endDate = new Date(policy.endDate)
-    }
-
-    if (isNaN(endDate.getTime())) return null
-
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-
-    const daysLeft = Math.ceil(
-      (endDate - today) / 86400000
-    )
-
-if (daysLeft > 90) return null
-
-    const status = daysLeft < 0
-      ? 'Expired'
-      : daysLeft <= 7
-        ? 'Due Within 7 Days'
-        : daysLeft <= 15
-          ? 'Due Within 15 Days'
-          : 'Due Within 90 Days'
-
-    return (
-      <div className="customer-card" key={policy.id}>
-        <h3>{policy.customerName}</h3>
-        <p>Policy No: {policy.policyNumber}</p>
-        <p>Company: {policy.company}</p>
-        <p>End Date: {policy.endDate}</p>
-        <p><b>Renewal Follow-up:</b></p>
-
-<select
-  value={policy.renewalFollowUpStatus || 'Pending'}
-  onChange={async (e) => {
-    try {
-      await updateDoc(doc(db, 'policies', policy.id), {
-        renewalFollowUpStatus: e.target.value
-      })
-      alert('Renewal Follow-up Status Updated')
-    } catch (error) {
-      alert('Error: ' + error.message)
-    }
-  }}
->
-  <option value="Pending">Pending</option>
-  <option value="Contacted">Contacted</option>
-  <option value="Interested">Interested</option>
-  <option value="Renewed">Renewed</option>
-  <option value="Not Interested">Not Interested</option>
-</select>
-<p><b>Next Follow-up Date:</b></p>
-
-<input
-  type="date"
-  value={policy.nextFollowUpDate || ''}
-  onChange={async (e) => {
-    try {
-      await updateDoc(doc(db, 'policies', policy.id), {
-        nextFollowUpDate: e.target.value
-      })
-      alert('Next Follow-up Date Saved')
-    } catch (error) {
-      alert('Error: ' + error.message)
-    }
-  }}
-/>
-        <button
-  className="primary"
-  onClick={() => {
-    const customer = customers.find(
-      c => c.name === policy.customerName
-    )
-
-    let phone = String(customer?.mobile || '').replace(/\D/g, '')
-
-    if (phone.length === 10) {
-      phone = '91' + phone
-    }
-
-    if (phone.length < 10) {
-      alert('Customer mobile number not found')
-      return
-    }
-
-    const message =
-      `नमस्कार ${policy.customerName},\n\n` +
-      `आपल्या Insurance Policy Renewal ची तारीख जवळ आली आहे.\n\n` +
-      `Policy Number: ${policy.policyNumber}\n` +
-      `Company: ${policy.company}\n` +
-      `Policy End Date: ${policy.endDate}\n\n` +
-      `कृपया वेळेत Policy Renew करून घ्यावी.\n\n` +
-      `Sanvi Insurance Consultancy`
-
-    window.open(
-      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
-      '_blank'
-    )
-  }}
->
-  WhatsApp Reminder
-</button>
-        <p><b>Status:</b> {status}</p>
-        <p>
-          <b>
-            {daysLeft < 0
-              ? `Expired ${Math.abs(daysLeft)} days ago`
-              : `${daysLeft} days remaining`}
-          </b>
-        </p>
-      </div>
-    )
-  })}
-</div>
-
+        
 
 
             
@@ -2421,8 +2288,195 @@ if (daysLeft > 90) return null
               </div>
 
             </div>
-            
-<div className="content-card">
+              
+            {/* RENEWAL DUE DASHBOARD */}
+<div className="content-card pending-followup-card">
+  <h2>Policy Renewal Reminders</h2>
+
+  <div className="stats-grid pending-followup-grid">
+    
+    <Stat
+      icon={<FileText />}
+      label="Expired Policies"
+      value={policies.filter(policy => {
+        if (!policy.endDate) return false
+        const d = new Date(policy.endDate)
+        return !isNaN(d.getTime()) && d < new Date(new Date().toDateString())
+      }).length}
+    />
+
+    
+      <Stat
+  icon={<FileText />}
+  label="Upcoming Renewals (Next 90 Days)"
+  value={policies.filter(policy => {
+    if (!policy.endDate) return false
+
+    const d = new Date(policy.endDate)
+    if (isNaN(d.getTime())) return false
+
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    const days = Math.ceil((d - today) / 86400000)
+
+    return days >= 0 && days <= 90
+  }).length}
+/>
+      <Stat
+      icon={<FileText />}
+      label="Renewal Due Within 30 Days"
+      value={policies.filter(policy => {
+        if (!policy.endDate) return false
+        const d = new Date(policy.endDate)
+        if (isNaN(d.getTime())) return false
+        const today = new Date()
+        today.setHours(0, 0, 0, 0)
+        const days = Math.ceil((d - today) / 86400000)
+        return days >= 0 && days <= 30
+      }).length}
+    />
+  </div>
+
+  {policies.map(policy => {
+    if (!policy.endDate) return null
+
+    let endDate
+
+    if (/^\d{2}-\d{2}-\d{4}$/.test(policy.endDate)) {
+      const [day, month, year] = policy.endDate.split('-').map(Number)
+      endDate = new Date(year, month - 1, day)
+    } else {
+      endDate = new Date(policy.endDate)
+    }
+
+    if (isNaN(endDate.getTime())) return null
+
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    const daysLeft = Math.ceil(
+      (endDate - today) / 86400000
+    )
+
+if (daysLeft > 90) return null
+
+    const status = daysLeft < 0
+      ? 'Expired'
+      : daysLeft <= 7
+        ? 'Due Within 7 Days'
+        : daysLeft <= 15
+          ? 'Due Within 15 Days'
+          : 'Due Within 90 Days'
+
+    return (
+      <div className="customer-card" key={policy.id}>
+        <h3>{policy.customerName}</h3>
+        <p>Policy No: {policy.policyNumber}</p>
+        <p>Company: {policy.company}</p>
+        <p>End Date: {policy.endDate}</p>
+        <p><b>Renewal Follow-up:</b></p>
+
+<select
+  value={policy.renewalFollowUpStatus || 'Pending'}
+  onChange={async (e) => {
+    try {
+      await updateDoc(doc(db, 'policies', policy.id), {
+        renewalFollowUpStatus: e.target.value
+      })
+      alert('Renewal Follow-up Status Updated')
+    } catch (error) {
+      alert('Error: ' + error.message)
+    }
+  }}
+>
+  <option value="Pending">Pending</option>
+  <option value="Contacted">Contacted</option>
+  <option value="Interested">Interested</option>
+  <option value="Renewed">Renewed</option>
+  <option value="Not Interested">Not Interested</option>
+</select>
+<p><b>Next Follow-up Date:</b></p>
+
+<input
+  type="date"
+  value={policy.nextFollowUpDate || ''}
+  onChange={async (e) => {
+    try {
+      await updateDoc(doc(db, 'policies', policy.id), {
+        nextFollowUpDate: e.target.value
+      })
+      alert('Next Follow-up Date Saved')
+    } catch (error) {
+      alert('Error: ' + error.message)
+    }
+  }}
+/>
+        <button
+  className="primary"
+  onClick={() => {
+    const customer = customers.find(
+      c => c.name === policy.customerName
+    )
+
+    let phone = String(customer?.mobile || '').replace(/\D/g, '')
+
+    if (phone.length === 10) {
+      phone = '91' + phone
+    }
+
+    if (phone.length < 10) {
+      alert('Customer mobile number not found')
+      return
+    }
+
+    const message =
+      `नमस्कार ${policy.customerName},\n\n` +
+      `आपल्या Insurance Policy Renewal ची तारीख जवळ आली आहे.\n\n` +
+      `Policy Number: ${policy.policyNumber}\n` +
+      `Company: ${policy.company}\n` +
+      `Policy End Date: ${policy.endDate}\n\n` +
+      `कृपया वेळेत Policy Renew करून घ्यावी.\n\n` +
+      `Sanvi Insurance Consultancy`
+
+    window.open(
+      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+      '_blank'
+    )
+  }}
+>
+  WhatsApp Reminder
+</button>
+        <p><b>Status:</b> {status}</p>
+        <p>
+          <b>
+            {daysLeft < 0
+              ? `Expired ${Math.abs(daysLeft)} days ago`
+              : `${daysLeft} days remaining`}
+          </b>
+        </p>
+      </div>
+    )
+  })}
+</div>
+
+
+      <h2>Recent Customers</h2>
+
+      {customers.slice(0, 5).map(customer => (
+        <div className="list-row" key={customer.id}>
+          <div>
+            <b>{customer.name}</b>
+            <p>{customer.mobile}</p>
+          </div>
+          <CheckCircle color="green" />
+        </div>
+      ))}
+
+      {customers.length === 0 && (
+        <p>No customers available.</p>
+      )}            
+<div className="content-card pending-followup-card">
   <h3>Payment History</h3>
 
   {payments.length > 0 ? (
@@ -2812,7 +2866,7 @@ if (daysLeft > 90) return null
               placeholder="Search policy..."
             />
             {selectedCustomer && (
-              <div className="content-card">
+              <div className="content-card pending-followup-card">
                 <div className="section-heading">
                   <div>
                     <h2>Customer Profile</h2>
@@ -3159,74 +3213,74 @@ if (daysLeft > 90) return null
         )}
       </div>
 
-      <div className="report-summary">
-        <div className="stat-card">
-          <h3>Total Policies</h3>
-          <h2>{reportPolicies.length}</h2>
-        </div>
+<div className="report-summary">
 
-        <div className="stat-card">
-          <h3>Total Premium</h3>
-          <h2>₹{Number(reportPremium || 0).toLocaleString('en-IN')}</h2>
-        </div>
+  <div className="report-mini-stat">
+    <FileText size={22} />
+    <span>Total Policies</span>
+    <strong>{reportPolicies.length}</strong>
+  </div>
 
-        <div className="stat-card">
-          <h3>Total Commission</h3>
-          <h2>₹{Number(reportCommission || 0).toLocaleString('en-IN')}</h2>
-        </div>
-      </div>
+  <div className="report-mini-stat">
+    <IndianRupee size={22} />
+    <span>Total Premium</span>
+    <strong>₹{Number(reportPremium || 0).toLocaleString('en-IN')}</strong>
+  </div>
+
+  <div className="report-mini-stat">
+    <IndianRupee size={22} />
+    <span>Total Commission</span>
+    <strong>₹{Number(reportCommission || 0).toLocaleString('en-IN')}</strong>
+  </div>
+
+</div>
+
       <hr />
       <hr />
 
       
-      <h2>Recent Customers</h2>
-
-      {customers.slice(0, 5).map(customer => (
-        <div className="list-row" key={customer.id}>
-          <div>
-            <b>{customer.name}</b>
-            <p>{customer.mobile}</p>
-          </div>
-          <CheckCircle color="green" />
-        </div>
-      ))}
-
-      {customers.length === 0 && (
-        <p>No customers available.</p>
-      )}
       <h2>Employee-wise Detailed Report</h2>
 
       {employeeReportRows.map(emp => (
         <div key={emp.uid} className="content-card">
           <h3>{emp.name}</h3>
 
-          <div className="stats-grid">
-            <Stat
-              icon={<Users />}
-              label="Total Customers"
-              value={emp.customers}
-            />
-
-            <Stat
-              icon={<FileText />}
-              label="Total Policies"
-              value={emp.policies}
-            />
-
-            <Stat
-              icon={<IndianRupee />}
-              label="Total Premium"
-              value={'₹' + emp.premium.toLocaleString('en-IN')}
-            />
-
-            <Stat
-              icon={<IndianRupee />}
-              label="Total Commission"
-              value={'₹' + emp.commission.toLocaleString('en-IN')}
-            />
-          </div>
-
           
+<div className="report-mini-stats">
+
+  <div className="report-mini-stat">
+    <Users size={18} />
+    <span>Total Customers</span>
+    <strong>{emp.customers}</strong>
+  </div>
+
+</div>
+
+
+<div className="report-mini-stats">
+
+  <div className="report-mini-stat">
+    <FileText size={18} />
+    <span>Total Policies</span>
+    <strong>{emp.policies}</strong>
+  </div>
+
+  <div className="report-mini-stat">
+    <IndianRupee size={18} />
+    <span>Total Premium</span>
+    <strong>₹{emp.premium.toLocaleString('en-IN')}</strong>
+  </div>
+
+  <div className="report-mini-stat">
+    <IndianRupee size={18} />
+    <span>Total Commission</span>
+    <strong>₹{emp.commission.toLocaleString('en-IN')}</strong>
+  </div>
+
+</div>
+
+
+
 <h4>
   {reportType === 'yearly'
     ? 'Yearly Sales Target'
