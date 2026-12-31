@@ -4813,3 +4813,20 @@ header span {
   }
 
 }
+/* OWNER ACCOUNT HEADER FIX */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+header h1,
+header h2,
+header h3,
+header p,
+header span {
+  color: #ffffff !important;
+  white-space: normal !important;
+}
