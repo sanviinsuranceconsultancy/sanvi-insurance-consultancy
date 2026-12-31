@@ -4830,3 +4830,36 @@ header span {
   color: #ffffff !important;
   white-space: normal !important;
 }
+/* OWNER ACCOUNT HEADER FINAL FIX */
+.topbar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  min-height: 70px !important;
+  padding: 15px 25px !important;
+  gap: 15px !important;
+  box-sizing: border-box !important;
+  flex-wrap: nowrap !important;
+}
+
+.topbar h2 {
+  color: #ffffff !important;
+  font-size: 22px !important;
+  margin: 0 !important;
+}
+
+.topbar span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #ffffff !important;
+  background: rgba(212,168,79,.20) !important;
+  border: 1px solid #d4a84f !important;
+  border-radius: 20px !important;
+  padding: 8px 16px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
