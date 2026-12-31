@@ -411,9 +411,15 @@ export default function App() {
                 ? 'Customers'
                 : 'Policies'}
             </h1>
-            <p>Welcome to Sanvi Insurance Consultancy</p>
+            
           </div>
         </header>
+        {/* DASHBOARD WELCOME BANNER */}
+{/* DASHBOARD WELCOME BANNER */}
+{activeView === 'dashboard' && (
+  <section className="dashboard-welcome-banner">
+  </section>
+)}
 
         {message && (
           <div className="notice">

@@ -530,6 +530,13 @@ app.patch('/api/employees/:uid/password', verifyOwner, async (req, res) => {
     })
   }
 })
+// BACKEND HEALTH CHECK
+app.get('/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    message: 'Sanvi Insurance Backend is running'
+  })
+})
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on port ${PORT}`)
 })

@@ -46,6 +46,7 @@ import {
   LayoutDashboard,
   Users,
   FileText,
+  CreditCard,
   LogOut,
   Plus,
   Search,
@@ -150,21 +151,7 @@ export default function App() {
     )
   }
 
-  // Company Heading
-  <div className="dashboard-welcome-banner">
-  <div className="welcome-content">
-    <span className="welcome-tag">SANVI INSURANCE CONSULTANCY</span>
-    <h1>Welcome to Your Dashboard</h1>
-    <p>
-      Manage your customers, insurance policies and business performance
-      all in one place.
-    </p>
-  </div>
-
-  <div className="welcome-icon">
-    <ShieldCheck size={90} />
-  </div>
-</div>
+  
   pdf.setFont('helvetica', 'bold')
   pdf.setFontSize(17)
   pdf.setTextColor(15, 45, 85)
@@ -1953,22 +1940,7 @@ const handleExportExcel = () => {
     </div>
     {/* PREMIUM DASHBOARD WELCOME BANNER */}
       <div className="dashboard-welcome-banner">
-  <div className="welcome-content">
-    <span className="welcome-tag">
-      SANVI INSURANCE CONSULTANCY
-    </span>
 
-    <h1>Welcome to Your Dashboard</h1>
-
-    <p>
-      Manage your customers, insurance policies and business performance
-      all in one place.
-    </p>
-  </div>
-
-  <div className="welcome-icon">
-    <FileText size={90} />
-  </div>
 </div>
       <div className="stats-grid">
 
@@ -2045,7 +2017,13 @@ const handleExportExcel = () => {
     </button>
 
    
-
+<button
+  className="primary"
+  onClick={() => setActiveView('payments')}
+>
+  <CreditCard size={18} />
+  Add Payment
+</button>
     <button
       className="primary"
       onClick={() => setActiveView('reports')}
