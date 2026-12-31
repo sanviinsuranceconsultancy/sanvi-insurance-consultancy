@@ -141,7 +141,7 @@
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 18px;
   margin: 22px 0 26px;
 }
@@ -3204,49 +3204,50 @@ table tbody tr:hover {
 .sidebar {
   border-right: none !important;
 }
-/* ===== DASHBOARD WELCOME BANNER ===== */
+/* ===== SANVI PREMIUM DASHBOARD WELCOME BANNER ===== */
 
 .dashboard-welcome-banner {
   width: 100%;
   min-height: 190px;
-  padding: 32px 40px;
+  padding: 35px 42px;
   margin: 22px 0;
-  border-radius: 16px;
-  background: linear-gradient(115deg, #062744, #0b456b);
+  border-radius: 18px;
+  background: linear-gradient(115deg, #061f3a, #104c75);
   border: 1px solid #d4a84f;
-  box-shadow: 0 8px 22px rgba(6, 39, 68, 0.16);
+  box-shadow: 0 10px 28px rgba(6, 31, 58, 0.18);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
   overflow: hidden;
 }
 
-.welcome-content {
-  position: relative;
-  z-index: 1;
+.dashboard-welcome-banner .welcome-content {
+  flex: 1;
 }
 
-.welcome-tag {
+.dashboard-welcome-banner .welcome-tag {
+  display: block;
   color: #f1c75b;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 2px;
 }
 
-.welcome-content h1 {
+.dashboard-welcome-banner .welcome-content h1 {
   color: #ffffff;
   font-size: 30px;
   margin: 12px 0;
   font-weight: 800;
 }
 
-.welcome-content p {
+.dashboard-welcome-banner .welcome-content p {
   color: #dce8f3;
   font-size: 14px;
   margin: 0;
 }
 
-.welcome-icon {
+.dashboard-welcome-banner .welcome-icon {
   color: #e9bd58;
   opacity: 0.9;
   padding-right: 25px;
@@ -3258,11 +3259,11 @@ table tbody tr:hover {
     min-height: 160px;
   }
 
-  .welcome-content h1 {
+  .dashboard-welcome-banner .welcome-content h1 {
     font-size: 22px;
   }
 
-  .welcome-icon {
+  .dashboard-welcome-banner .welcome-icon {
     display: none;
   }
 }
@@ -3377,6 +3378,19 @@ table tbody tr:hover {
   gap: 22px !important;
   margin: 25px 0 !important;
   align-items: stretch !important;
+}
+/* ===== RENEWAL ALERTS DASHBOARD CARD ===== */
+
+.charts-grid > .pending-followup-card {
+  margin: 0 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  align-self: stretch !important;
+  border: 1px solid #dfe6ef !important;
+  border-top: 4px solid #d4a84f !important;
+  border-radius: 16px !important;
+  padding: 22px !important;
+  box-shadow: 0 5px 18px rgba(6, 39, 68, 0.08) !important;
 }
 
 .chart-card {
@@ -4275,4 +4289,527 @@ table tbody tr:hover {
     grid-template-columns: 1fr !important;
   }
 }
+/* ===== SANVI PREMIUM QUICK ACTIONS ===== */
 
+.quick-actions-card {
+  margin: 22px 0 !important;
+  padding: 22px !important;
+  border-radius: 16px !important;
+  border: 1px solid #dfe6ef !important;
+  border-top: 4px solid #d4a84f !important;
+  background: #ffffff !important;
+  box-shadow: 0 5px 18px rgba(6, 39, 68, 0.08) !important;
+}
+
+.quick-actions-card h3 {
+  color: #062744 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  margin-bottom: 18px !important;
+}
+
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.quick-actions-grid button {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+}
+
+@media (max-width: 650px) {
+  .quick-actions-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+/* ===== SANVI FINAL PREMIUM SIDEBAR ===== */
+
+.sidebar {
+  background: linear-gradient(
+    180deg,
+    #061f3a 0%,
+    #102f52 55%,
+    #07182d 100%
+  ) !important;
+
+  border-right: 2px solid #d4a84f !important;
+  box-shadow: 5px 0 25px rgba(6, 31, 58, 0.18) !important;
+}
+
+.nav-menu button {
+  color: #dce8f3 !important;
+  border-radius: 10px !important;
+  margin-bottom: 5px !important;
+}
+
+.nav-menu button.active {
+  background: linear-gradient(
+    90deg,
+    #d4a84f,
+    #b58a2a
+  ) !important;
+
+  color: #071d35 !important;
+  font-weight: 800 !important;
+  border-left: 4px solid #ffffff !important;
+  box-shadow: 0 5px 14px rgba(212, 168, 79, 0.25) !important;
+}
+
+.nav-menu button:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+.brand b {
+  color: #ffffff !important;
+}
+
+.sidebar-bottom {
+  border-top: 1px solid rgba(212, 168, 79, 0.4) !important;
+}
+/* ===== SANVI PREMIUM TOP HEADER ===== */
+
+header {
+  background: linear-gradient(
+    120deg,
+    #061f3a 0%,
+    #102f52 60%,
+    #183f60 100%
+  ) !important;
+
+  color: #ffffff !important;
+  border-bottom: 2px solid #d4a84f !important;
+  box-shadow: 0 4px 18px rgba(6, 31, 58, 0.15) !important;
+}
+
+header h1,
+header h2,
+header h3,
+header p,
+header span {
+  color: #ffffff !important;
+}
+/* ===== SANVI PREMIUM SUMMARY CARDS ===== */
+
+.stats-grid > * {
+  background: #ffffff !important;
+  border: 1px solid #e1e8f0 !important;
+  border-top: 4px solid #d4a84f !important;
+  border-radius: 16px !important;
+  padding: 22px !important;
+  box-shadow: 0 5px 18px rgba(6, 39, 68, 0.08) !important;
+  transition: all 0.25s ease;
+}
+
+.stats-grid > *:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(6, 39, 68, 0.14) !important;
+}
+/* ===== SANVI PREMIUM WELCOME BANNER ===== */
+
+.dashboard-welcome-banner {
+  background: linear-gradient(
+    120deg,
+    #061f3a 0%,
+    #102f52 55%,
+    #1b496b 100%
+  ) !important;
+
+  border: 1px solid rgba(212, 168, 79, 0.6) !important;
+  border-left: 6px solid #d4a84f !important;
+  border-radius: 18px !important;
+  padding: 30px !important;
+  margin-bottom: 25px !important;
+  box-shadow: 0 8px 25px rgba(6, 31, 58, 0.16) !important;
+  color: #ffffff !important;
+}
+
+.dashboard-welcome-banner h1,
+.dashboard-welcome-banner h2,
+.dashboard-welcome-banner h3,
+.dashboard-welcome-banner p,
+.dashboard-welcome-banner span {
+  color: #ffffff !important;
+}
+
+.dashboard-welcome-banner h1,
+.dashboard-welcome-banner h2 {
+  font-weight: 800 !important;
+  letter-spacing: 0.3px;
+}
+/* ===== SANVI PREMIUM CHART CARDS ===== */
+
+.chart-card {
+  background: #ffffff !important;
+  border: 1px solid #e1e8f0 !important;
+  border-top: 4px solid #d4a84f !important;
+  border-radius: 16px !important;
+  padding: 22px !important;
+  box-shadow: 0 5px 18px rgba(6, 39, 68, 0.08) !important;
+  transition: all 0.25s ease;
+}
+
+.chart-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(6, 39, 68, 0.14) !important;
+}
+
+.chart-card h2,
+.chart-card h3 {
+  color: #062744 !important;
+  font-weight: 800 !important;
+  margin-bottom: 12px !important;
+}
+/* ===== SANVI PREMIUM TABLE DESIGN ===== */
+
+.pending-followup-card {
+  background: #ffffff !important;
+  border: 1px solid #e1e8f0 !important;
+  border-top: 4px solid #d4a84f !important;
+  border-radius: 16px !important;
+  padding: 22px !important;
+  box-shadow: 0 5px 18px rgba(6, 39, 68, 0.08) !important;
+}
+
+.pending-followup-card h2,
+.pending-followup-card h3 {
+  color: #062744 !important;
+  font-weight: 800 !important;
+}
+
+.pending-followup-card table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.pending-followup-card table th {
+  background: #102f52 !important;
+  color: #ffffff !important;
+  padding: 14px 12px !important;
+  text-align: left;
+  font-weight: 700 !important;
+}
+
+.pending-followup-card table td {
+  padding: 13px 12px !important;
+  border-bottom: 1px solid #e5eaf0 !important;
+  color: #263b50;
+}
+
+.pending-followup-card table tbody tr:hover {
+  background: #f5f8fc !important;
+}
+/* ===== SANVI PREMIUM QUICK ACTION BUTTONS ===== */
+
+.quick-actions-grid button {
+  background: linear-gradient(135deg, #102f52, #061f3a) !important;
+  color: #ffffff !important;
+  border: 1px solid #d4a84f !important;
+  border-radius: 12px !important;
+  padding: 14px 20px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(6, 31, 58, 0.15) !important;
+  transition: all 0.25s ease !important;
+}
+
+.quick-actions-grid button:hover {
+  background: linear-gradient(135deg, #d4a84f, #b58a2a) !important;
+  color: #071d35 !important;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(212, 168, 79, 0.25) !important;
+}
+/* ===== QUICK ACTIONS FINAL BUTTON FIX ===== */
+
+.quick-actions-card .quick-actions-grid button {
+  background: linear-gradient(135deg, #102f52, #061f3a) !important;
+  background-color: #102f52 !important;
+  color: #ffffff !important;
+  border: 2px solid #d4a84f !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+  padding: 14px 20px !important;
+  box-shadow: 0 5px 15px rgba(6, 31, 58, 0.20) !important;
+}
+
+.quick-actions-card .quick-actions-grid button:hover {
+  background: #d4a84f !important;
+  color: #071d35 !important;
+  border-color: #b58a2a !important;
+}
+/* ===== SANVI PREMIUM DASHBOARD FILTERS ===== */
+
+.content-card {
+  border-radius: 16px !important;
+  border: 1px solid #e1e8f0 !important;
+  box-shadow: 0 5px 18px rgba(6, 39, 68, 0.08) !important;
+}
+
+.content-card > h2,
+.content-card > h3 {
+  color: #062744 !important;
+  font-weight: 800 !important;
+}
+
+.content-card select,
+.content-card input {
+  border: 1px solid #cbd6e2 !important;
+  border-radius: 9px !important;
+  padding: 10px 12px !important;
+  background: #ffffff !important;
+  color: #102f52 !important;
+}
+
+.content-card select:focus,
+.content-card input:focus {
+  outline: none !important;
+  border-color: #d4a84f !important;
+  box-shadow: 0 0 0 3px rgba(212, 168, 79, 0.15) !important;
+}
+/* ===== SANVI FILTER GOLD ACCENT FIX ===== */
+
+.content-card select,
+.content-card input {
+  border: 2px solid #d4a84f !important;
+  background: #fffdf7 !important;
+  color: #102f52 !important;
+}
+
+.content-card select:focus,
+.content-card input:focus {
+  border-color: #b58a2a !important;
+  box-shadow: 0 0 0 3px rgba(212, 168, 79, 0.20) !important;
+}
+
+.content-card h2,
+.content-card h3 {
+  color: #102f52 !important;
+}
+/* ===== SANVI FINAL DASHBOARD FILTER DESIGN ===== */
+
+.content-card.dashboard-filter-card,
+.content-card.dashboard-followups-card {
+  background: #ffffff !important;
+  border: 1px solid #dce5ef !important;
+  border-top: 5px solid #d4a84f !important;
+  border-radius: 16px !important;
+  padding: 22px !important;
+  box-shadow: 0 6px 20px rgba(6, 31, 58, 0.10) !important;
+}
+
+.dashboard-filter-card h3,
+.dashboard-followups-card h2 {
+  color: #102f52 !important;
+  font-weight: 800 !important;
+}
+
+.dashboard-filter-card select,
+.dashboard-followups-card select,
+.dashboard-followups-card input {
+  border: 2px solid #d4a84f !important;
+  background: #fffdf7 !important;
+  color: #102f52 !important;
+  border-radius: 9px !important;
+  padding: 10px 12px !important;
+}
+
+.dashboard-filter-card select:focus,
+.dashboard-followups-card select:focus,
+.dashboard-followups-card input:focus {
+  outline: none !important;
+  border-color: #b58a2a !important;
+  box-shadow: 0 0 0 3px rgba(212, 168, 79, 0.20) !important;
+}
+/* ===== SANVI MOBILE DASHBOARD DESIGN ===== */
+
+@media (max-width: 768px) {
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .stats-grid > * {
+    padding: 14px !important;
+    min-width: 0 !important;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-welcome-banner {
+    padding: 20px !important;
+  }
+
+  .content-card,
+  .chart-card,
+  .pending-followup-card {
+    padding: 15px !important;
+    min-width: 0 !important;
+  }
+
+  .report-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+}
+/* ===== SANVI MOBILE SIDEBAR ===== */
+
+@media (max-width: 768px) {
+  .app-layout {
+    display: block !important;
+  }
+
+  .sidebar {
+    width: 100% !important;
+    max-width: 100% !important;
+    position: relative !important;
+    height: auto !important;
+  }
+
+  .nav-menu {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .nav-menu button {
+    flex: 1 1 120px !important;
+    margin: 0 !important;
+  }
+}
+/* ===== SANVI MOBILE TABLE RESPONSIVE ===== */
+
+@media (max-width: 768px) {
+  .content-card {
+    overflow-x: auto !important;
+  }
+
+  .content-card table {
+    min-width: 600px !important;
+    width: 100% !important;
+  }
+
+  .content-card th,
+  .content-card td {
+    white-space: nowrap !important;
+  }
+}
+/* ===== SANVI MOBILE LAYOUT FINAL FIX ===== */
+
+@media (max-width: 768px) {
+
+  .app-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+    overflow-x: hidden !important;
+  }
+
+  .sidebar {
+    position: relative !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  .brand {
+    padding-bottom: 12px !important;
+  }
+
+  .nav-menu {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 7px !important;
+  }
+
+  .nav-menu button {
+    flex: 1 1 105px !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    margin: 0 !important;
+  }
+
+  .main-content {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  .topbar {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  .page-heading {
+    margin: 15px 0 !important;
+  }
+
+  .dashboard-welcome-banner {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 15px !important;
+  }
+
+  .welcome-icon svg {
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  .stats-grid,
+  .charts-grid {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+}
+/* ===== MOBILE SUMMARY NUMBER FIX ===== */
+
+@media (max-width: 768px) {
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .stats-grid > * {
+    min-width: 0 !important;
+    padding: 12px 8px !important;
+    overflow: visible !important;
+  }
+
+  .stats-grid > * * {
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+  }
+
+  .stats-grid strong,
+  .stats-grid h2,
+  .stats-grid h3 {
+    font-size: 19px !important;
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+
+}
