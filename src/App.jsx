@@ -19,6 +19,7 @@ import {
   runTransaction,
   serverTimestamp,
   updateDoc,
+  setDoc,
   where
 } from 'firebase/firestore'
 
@@ -28,6 +29,10 @@ import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import {
   ResponsiveContainer,
+  Area,
+  AreaChart,
+  LabelList,
+  Label,
   LineChart,
   Line,
   BarChart,
@@ -43,8 +48,10 @@ import {
 } from 'recharts'
 import {
   ShieldCheck,
+  ShieldPlus,
   LayoutDashboard,
   Users,
+  UserPlus,
   FileText,
   CreditCard,
   LogOut,
@@ -53,9 +60,20 @@ import {
   Pencil,
   Trash2,
   IndianRupee,
-    CheckCircle,
+  Handshake,
+  CheckCircle,
   AlertTriangle,
-  Database
+  Database,
+  Settings,
+  Zap,
+  BarChart3,
+Bell,
+CalendarDays,
+ArrowRight,
+UserRound,
+ChevronDown,
+Award,
+Trophy,
 } from 'lucide-react'
 
 const emptyCustomer = {
@@ -84,6 +102,61 @@ const emptyEmployee = {
 }
 
 export default function App() {
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [profileData, setProfileData] = useState({});
+ const [companyData, setCompanyData] = useState({
+  name: 'Sanvi Insurance Consultancy',
+  mobile: '',
+  email: '',
+  address: ''
+});
+
+useEffect(() => {
+  const loadCompanySettings = async () => {
+    try {
+      const companyDoc = await getDoc(doc(db, 'settings', 'company'));
+
+      if (companyDoc.exists()) {
+        const data = companyDoc.data();
+
+        setCompanyData(prev => ({
+          ...prev,
+          ...data
+        }));
+      }
+    } catch (err) {
+      console.error('Company Settings Error:', err);
+    }
+  };
+
+  loadCompanySettings();
+}, []);
+
+const [isEditingCompany, setIsEditingCompany] = useState(false);
+const [receiptFooter, setReceiptFooter] = useState(
+  'Thank you for your business!'
+);
+
+useEffect(() => {
+  const loadReceiptSettings = async () => {
+    try {
+      const receiptDoc = await getDoc(doc(db, 'settings', 'company'));
+
+      if (receiptDoc.exists()) {
+        setReceiptFooter(
+          receiptDoc.data().receiptFooter ||
+          'Thank you for your business!'
+        );
+      }
+    } catch (err) {
+      console.error('Receipt Settings Error:', err);
+    }
+  };
+
+  loadReceiptSettings();
+}, []);
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [editedProfileName, setEditedProfileName] = useState('');
   const [user, setUser] = useState(null)
   const downloadExcelReport = () => {
     const data = reportPolicies.map(policy => ({
@@ -124,6 +197,7 @@ export default function App() {
 
   // Load Logo
   const logo = new Image()
+  alert('Logo Loading Started')
 
   const logoLoaded = new Promise(resolve => {
     logo.onload = resolve
@@ -526,6 +600,15 @@ const [searchText, setSearchText] = useState('')
         }
 
         const userData = userDoc.data()
+        setProfileData({
+  ...userData,
+  name: userData.name || (
+  userData.role === 'owner'
+    ? 'VISHAL PATIL'
+    : currentUser.displayName || currentUser.email?.split('@')[0] || 'User'
+),
+  email: currentUser.email || ''
+})
 
         if (userData.active === false) {
           await signOut(auth)
@@ -857,6 +940,7 @@ const savePayment = async e => {
 // Download Payment Receipt PDF
 const handleDownloadReceipt = async (payment = lastPaymentReceipt) => {
   if (!payment) return
+  
 
   const pdf = new jsPDF()
 
@@ -889,35 +973,41 @@ const handleDownloadReceipt = async (payment = lastPaymentReceipt) => {
     )
   }
 
-  pdf.setFont('helvetica', 'bold')
+   pdf.setFont('helvetica', 'bold')
   pdf.setFontSize(18)
   pdf.setTextColor(15, 45, 85)
 
-  pdf.text('SANVI INSURANCE CONSULTANCY', 130, 25, {
-    align: 'center'
-  })
-
-  pdf.setFont('helvetica', 'normal')
-  pdf.setFontSize(16)
-
-  pdf.text('PAYMENT RECEIPT', 105, 45, {
-    align: 'center'
-  })
-
-  // Receipt Number
-  pdf.setFillColor(220, 235, 255)
-  pdf.roundedRect(15, 55, 180, 17, 3, 3, 'F')
-
-  pdf.setFont('helvetica', 'bold')
-  pdf.setFontSize(12)
-  pdf.setTextColor(15, 55, 105)
-
   pdf.text(
-    `RECEIPT NO: SIC-${String(payment.receiptNumber || 0).padStart(3, '0')}`,
-    105,
-    66,
+    companyData.name || 'SANVI INSURANCE CONSULTANCY',
+    110,
+    25,
     { align: 'center' }
   )
+  // Company Details - Separate Lines
+  pdf.setFont('helvetica', 'normal')
+  pdf.setFontSize(8)
+  pdf.setTextColor(70, 80, 95)
+
+  pdf.text(`Mobile: ${companyData.mobile || '-'}`, 105, 34, { align: 'center' })
+
+pdf.text(`Email: ${companyData.email || '-'}`, 105, 39, { align: 'center' })
+
+pdf.text(`Address: ${companyData.address || '-'}`, 105, 44, { align: 'center' })
+
+
+
+  // PAYMENT RECEIPT - Blue Box
+  pdf.setFillColor(15, 55, 105)
+  pdf.roundedRect(50, 48, 110, 14, 3, 3, 'F')
+
+  pdf.setFont('helvetica', 'bold')
+  pdf.setFontSize(13)
+  pdf.setTextColor(255, 255, 255)
+
+  pdf.text('PAYMENT RECEIPT', 105, 57, {
+    align: 'center'
+  })
+  
 
   pdf.setFont('helvetica', 'normal')
   pdf.setTextColor(0, 0, 0)
@@ -929,7 +1019,16 @@ const handleDownloadReceipt = async (payment = lastPaymentReceipt) => {
 
   pdf.setDrawColor(190, 210, 235)
   pdf.roundedRect(15, 80, 180, 85, 4, 4, 'S')
+  // Receipt Number
+  pdf.setFont('helvetica', 'bold')
+  pdf.setFontSize(10)
+  pdf.setTextColor(15, 55, 105)
 
+  pdf.text(
+    `RECEIPT NO: SIC-${String(payment.receiptNumber || 0).padStart(3, '0')}`,
+    22,
+    86
+  )
   pdf.setFont('helvetica', 'bold')
   pdf.setTextColor(15, 55, 105)
   pdf.text('CUSTOMER DETAILS', 22, 92)
@@ -937,7 +1036,7 @@ const handleDownloadReceipt = async (payment = lastPaymentReceipt) => {
   pdf.setFont('helvetica', 'normal')
   pdf.setTextColor(35, 45, 60)
 
-  pdf.text(`Customer: ${payment.customerName || '-'}`, 22, 106)
+  pdf.text(`Customer: ${payment.customerName || '-'}`, 22, 102)
   pdf.text(`Mobile: ${payment.mobile || '-'}`, 22, 119)
   pdf.text(`Amount: Rs. ${payment.amount || 0}`, 22, 132)
   pdf.text(`Payment Date: ${payment.paymentDate || '-'}`, 22, 145)
@@ -951,9 +1050,16 @@ const handleDownloadReceipt = async (payment = lastPaymentReceipt) => {
   pdf.setFontSize(12)
   pdf.setTextColor(15, 55, 105)
 
-  pdf.text('THANK YOU FOR YOUR PAYMENT!', 105, 187, {
-    align: 'center'
-  })
+  pdf.setFontSize(10)
+
+const footerLines = pdf.splitTextToSize(
+  receiptFooter || 'Thank you for your business!',
+  155
+)
+
+pdf.text(footerLines, 105, 184, {
+  align: 'center'
+})
 
   // Signature
   pdf.setDrawColor(15, 55, 105)
@@ -1368,20 +1474,76 @@ const monthlyPerformanceData = useMemo(() => {
 
   return months
 }, [policies])
-  // POLICY DISTRIBUTION CHART DATA
-  const policyDistributionData = useMemo(() => {
-    const distribution = {}
+ // POLICY DISTRIBUTION CHART DATA
+const policyDistributionData = useMemo(() => {
+  const distribution = {}
 
-    policies.forEach(policy => {
-      const type = policy.type || 'Other'
-      distribution[type] = (distribution[type] || 0) + 1
-    })
+  const normalizePolicyType = value => {
+    const type = String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[_-]+/g, ' ')
+      .replace(/\s+/g, ' ')
 
-    return Object.entries(distribution).map(([name, value]) => ({
+    if (!type || type === 'other') {
+      return 'Other'
+    }
+
+    if (type.includes('life')) {
+      return 'Life Insurance'
+    }
+
+    if (
+      type.includes('health') ||
+      type.includes('medical')
+    ) {
+      return 'Health Insurance'
+    }
+
+    if (
+      /\b(motor|vehicle|car|auto|automobile)\b/.test(type) ||
+      type.includes('two wheeler') ||
+      type.includes('2 wheeler')
+    ) {
+      return 'Motor Insurance'
+    }
+
+    if (
+      type.includes('general') ||
+      type.includes('accident') ||
+      type.includes('travel') ||
+      type.includes('home') ||
+      type.includes('commercial') ||
+      type.includes('fire') ||
+      type.includes('marine')
+    ) {
+      return 'General Insurance'
+    }
+
+    return 'Other'
+  }
+
+  policies.forEach(policy => {
+    const type = normalizePolicyType(policy.type)
+
+    distribution[type] = (distribution[type] || 0) + 1
+  })
+
+  const categoryOrder = [
+    'Life Insurance',
+    'Health Insurance',
+    'Motor Insurance',
+    'General Insurance',
+    'Other'
+  ]
+
+  return categoryOrder
+    .filter(name => distribution[name] > 0)
+    .map(name => ({
       name,
-      value
+      value: distribution[name]
     }))
-  }, [policies])
+}, [policies])
   // Employee Performance Report
   const employeeReports = useMemo(() => {
     return employees.map(emp => {
@@ -1867,7 +2029,7 @@ const handleExportExcel = () => {
             className={activeView === 'customers' ? 'active' : ''}
             onClick={() => setActiveView('customers')}
           >
-            <Users size={18} />
+            <UserPlus size={18} />
             Customers
           </button>
 
@@ -1875,7 +2037,7 @@ const handleExportExcel = () => {
             className={activeView === 'policies' ? 'active' : ''}
             onClick={() => setActiveView('policies')}
           >
-            <FileText size={18} />
+            <ShieldPlus size={18} />
             Policies
           </button>
                     <button
@@ -1900,10 +2062,17 @@ const handleExportExcel = () => {
               className={activeView === 'reports' ? 'active' : ''}
               onClick={() => setActiveView('reports')}
             >
-              <FileText size={18} />
+              <BarChart3 size={18} />
               Reports
             </button>
           )}
+          <button
+  className={activeView === 'settings' ? 'active' : ''}
+  onClick={() => setActiveView('settings')}
+>
+  <Settings size={18} />
+  Settings
+</button>
 {role === 'owner' && (
   <button
     className={activeView === 'backup' ? 'active' : ''}
@@ -1931,9 +2100,107 @@ const handleExportExcel = () => {
       <main className="main-content">
 
         <header className="topbar">
-          <h2>Sanvi Insurance Consultancy</h2>
-          <span>{role === 'owner' ? 'Owner Account' : 'Employee Account'}</span>
-        </header>
+  <h2>Sanvi Insurance Consultancy</h2>
+{activeView === 'dashboard' && (
+  <div className="topbar-dashboard-title">
+    <CalendarDays size={20} />
+    <select
+      value={dashboardDateFilter}
+      onChange={e => setDashboardDateFilter(e.target.value)}
+    >
+      <option value="thisMonth">This Month</option>
+      <option value="lastMonth">Last Month</option>
+      <option value="thisYear">This Year</option>
+      <option value="custom">Custom Date</option>
+    </select>
+  </div>
+)}
+  <div className="topbar-profile">
+    <div className="topbar-profile-icon">
+      <UserRound size={22} />
+    </div>
+
+    <div className="topbar-profile-info">
+      <strong>
+  {profileData.name || 'User'}
+</strong>
+      <small>
+        {role === 'owner' ? 'Owner' : 'Employee'}
+      </small>
+    </div>
+
+    <button
+  className="profile-dropdown-toggle"
+  onClick={() => setShowProfileMenu(!showProfileMenu)}
+>
+  <ChevronDown size={18} />
+</button>
+{showProfileMenu && (
+  <div className="profile-dropdown-menu">
+    <button onClick={() => {
+      setShowProfileMenu(false);
+      setActiveView('profile');
+    }}>
+      My Profile
+    </button>
+    {isEditingProfile && (
+  <div className="profile-edit-form">
+    <label>Full Name</label>
+    <input
+      type="text"
+      value={editedProfileName}
+      onChange={e => setEditedProfileName(e.target.value)}
+      placeholder="Enter your full name"
+    />
+
+    <button
+      className="secondary"
+      onClick={() => setIsEditingProfile(false)}
+    >
+      Cancel
+    </button>
+    <button
+  className="primary"
+  onClick={async () => {
+    const newName = editedProfileName.trim();
+
+    if (!newName) {
+      alert('Please enter your name.');
+      return;
+    }
+
+    try {
+      await updateDoc(doc(db, 'users', user.uid), {
+        name: newName
+      });
+
+      setProfileData(prev => ({
+        ...prev,
+        name: newName
+      }));
+
+      setIsEditingProfile(false);
+      alert('Profile updated successfully!');
+    } catch (err) {
+      alert('Profile Update Error: ' + err.message);
+    }
+  }}
+>
+  Save Changes
+</button>
+  </div>
+)}
+
+    <button onClick={() => {
+      setShowProfileMenu(false);
+      handleLogout();
+    }}>
+      Logout
+    </button>
+  </div>
+)}
+  </div>
+</header>
 
         {error && (
           <div className="error-message">
@@ -1941,575 +2208,987 @@ const handleExportExcel = () => {
             {error}
           </div>
         )}
-
-        {/* DASHBOARD */}
-{activeView === 'dashboard' && (
-  <section>
-
-    <div className="page-heading">
-      <h2>Dashboard</h2>
-      <p>Welcome to Sanvi Insurance Consultancy</p>
-    </div>
-    {/* PREMIUM DASHBOARD WELCOME BANNER */}
-      <div className="dashboard-welcome-banner">
-
+{/* MY PROFILE */}
+{activeView === 'profile' && (
+  <section className="sanvi-dashboard">
+    <div className="content-card profile-page-card">
+      <div className="profile-avatar-large">
+  <UserRound size={42} />
 </div>
-      <div className="stats-grid">
-
-              <Stat
-                icon={<Users />}
-                label="Total Customers"
-                value={customers.length}
-              />
-
-              <Stat
-                icon={<FileText />}
-                label="Total Policies"
-                value={policies.length}
-              />
-              <Stat
-  icon={<FileText />}
-  label="Total Active Policies"
-  value={policies.filter(policy => {
-    if (!policy.startDate || !policy.endDate) return false
-
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-
-    const startDate = new Date(policy.startDate)
-    const endDate = new Date(policy.endDate)
-
-    return !isNaN(startDate.getTime()) &&
-      !isNaN(endDate.getTime()) &&
-      startDate <= today &&
-      endDate >= today
-  }).length}
-/>
-
-              <Stat
-                icon={<IndianRupee />}
-                label="Total Premium"
-                value={'₹' + totalPremium.toLocaleString('en-IN')}
-              />
-
-              <Stat
-                icon={<IndianRupee />}
-                label="Total Commission"
-                value={'₹' + totalCommission.toLocaleString('en-IN')}
-              />
-
-            </div>
-
-
-            {/* QUICK ACTIONS */}
-<div className="content-card quick-actions-card">
-  <h3>Quick Actions</h3>
-
-  <div className="quick-actions-grid">
-
-    <button
-      className="primary"
-      onClick={() => {
-        setActiveView('customers')
-        setShowCustomerForm(true)
-        setEditingCustomer(null)
-        setCustomerForm(emptyCustomer)
-      }}
-    >
-      <Users size={18} />
-      Add Customer
-    </button>
-
-    <button
-      className="primary"
-      onClick={() => setActiveView('policies')}
-    >
-      <FileText size={18} />
-      Add Policy
-    </button>
-
-   
+      <h2>My Profile</h2>
+      <p>Account Information</p>
 <button
   className="primary"
-  onClick={() => setActiveView('payments')}
+  onClick={() => {
+    setEditedProfileName(profileData.name || '');
+    setIsEditingProfile(true);
+  }}
 >
-  <CreditCard size={18} />
-  Add Payment
+  <Pencil size={16} />
+  Edit Profile
 </button>
-    <button
-      className="primary"
-      onClick={() => setActiveView('reports')}
-    >
-      <FileText size={18} />
-      View Reports
-    </button>
+{isEditingProfile && (
+  <div className="profile-edit-form">
+    <label>Full Name</label>
 
+    <input
+      type="text"
+      value={editedProfileName}
+      onChange={e => setEditedProfileName(e.target.value)}
+      placeholder="Enter your full name"
+    />
+
+    <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
+      <button
+        className="primary"
+        onClick={async () => {
+          const newName = editedProfileName.trim();
+
+          if (!newName) {
+            alert('Please enter your name.');
+            return;
+          }
+
+          try {
+            await updateDoc(doc(db, 'users', user.uid), {
+              name: newName
+            });
+
+            setProfileData(prev => ({
+              ...prev,
+              name: newName
+            }));
+
+            setIsEditingProfile(false);
+            alert('Profile updated successfully!');
+          } catch (err) {
+            alert('Profile Update Error: ' + err.message);
+          }
+        }}
+      >
+        Save Changes
+      </button>
+
+      <button
+        className="secondary"
+        onClick={() => setIsEditingProfile(false)}
+      >
+        Cancel
+      </button>
+    </div>
   </div>
-</div>
-              {/* DASHBOARD DATE FILTER */}
-<div className="content-card dashboard-filter-card">
-  <h3>Dashboard Date Filter</h3>
+)}
+      <div className="form-grid">
+        <p><b>Name:</b> {profileData.name || '-'}</p>
+        <p><b>Email:</b> {profileData.email || '-'}</p>
+        <p>
+          <b>Role:</b>{' '}
+          {profileData.role === 'owner' ? 'Owner' : 'Employee'}
+        </p>
+        <p>
+          <b>Account Status:</b>{' '}
+          {profileData.active === false ? 'Inactive' : 'Active'}
+        </p>
+      </div>
 
-  <select
-    value={dashboardDateFilter}
-    onChange={e => setDashboardDateFilter(e.target.value)}
+      <button
+        className="secondary"
+        onClick={() => setActiveView('dashboard')}
+      >
+        Back to Dashboard
+      </button>
+    </div>
+  </section>
+)}
+       {/* SETTINGS PAGE */}
+{activeView === 'settings' && (
+  <section className="sanvi-dashboard settings-page">
+    <div className="content-card">
+      <h2>Settings</h2>
+      <p>Manage your Sanvi Insurance Consultancy settings.</p>
+
+      <div className="form-grid">
+        <div className="content-card">
+  <h3>Company Settings</h3>
+
+  <button
+    className="primary"
+    onClick={() => setIsEditingCompany(!isEditingCompany)}
   >
-    <option value="thisMonth">This Month</option>
-    <option value="lastMonth">Last Month</option>
-    <option value="thisYear">This Year</option>
-    <option value="custom">Custom Date</option>
-  </select>
+    <Pencil size={16} />
+    {isEditingCompany ? 'Cancel Edit' : 'Edit Company'}
+  </button>
 
-  {dashboardDateFilter === 'custom' && (
+  {isEditingCompany && (
     <div className="form-grid">
-      <Field
-        label="Start Date"
-        type="date"
-        value={dashboardStartDate}
-        onChange={v => setDashboardStartDate(v)}
+      <label>Company Name</label>
+      <input
+        value={companyData.name}
+        onChange={e => setCompanyData({...companyData, name: e.target.value})}
       />
 
-      <Field
-        label="End Date"
-        type="date"
-        value={dashboardEndDate}
-        onChange={v => setDashboardEndDate(v)}
+      <label>Mobile Number</label>
+      <input
+        value={companyData.mobile}
+        onChange={e => setCompanyData({...companyData, mobile: e.target.value})}
       />
+
+      <label>Email</label>
+      <input
+        value={companyData.email}
+        onChange={e => setCompanyData({...companyData, email: e.target.value})}
+      />
+
+      <label>Address</label>
+      <textarea
+        value={companyData.address}
+        onChange={e => setCompanyData({...companyData, address: e.target.value})}
+      />
+
+      <button
+        className="primary"
+        onClick={async () => {
+          try {
+            await setDoc(doc(db, 'settings', 'company'), companyData);
+            setIsEditingCompany(false);
+            alert('Company Settings Saved Successfully!');
+          } catch (err) {
+            alert('Save Error: ' + err.message);
+          }
+        }}
+      >
+        Save Changes
+      </button>
+    </div>
+  )}
+
+  {!isEditingCompany && (
+    <div className="form-grid">
+      <p><b>Company Name:</b> {companyData.name}</p>
+      <p><b>Mobile:</b> {companyData.mobile || '-'}</p>
+      <p><b>Email:</b> {companyData.email || '-'}</p>
+      <p><b>Address:</b> {companyData.address || '-'}</p>
     </div>
   )}
 </div>
 
-            {/* PENDING FOLLOW-UP DASHBOARD */}
-<div className="content-card dashboard-followups-card">
-  <h2>Pending Renewal Follow-ups</h2>
+        <div className="content-card">
+  <h3>Profile Settings</h3>
+  <p>Manage your personal account information.</p>
 
-  <div className="pending-followup-grid">
-    <Stat
-      icon={<FileText />}
-      label="Overdue Follow-ups"
-      value={policies.filter(policy =>
-        policy.nextFollowUpDate &&
-        policy.nextFollowUpDate < new Date().toISOString().slice(0, 10) &&
-        policy.renewalFollowUpStatus !== 'Renewed' &&
-        policy.renewalFollowUpStatus !== 'Not Interested'
-      ).length}
-    />
-
-    <Stat
-      icon={<FileText />}
-      label="Today's Follow-ups"
-      value={policies.filter(policy =>
-        policy.nextFollowUpDate === new Date().toISOString().slice(0, 10) &&
-        policy.renewalFollowUpStatus !== 'Renewed' &&
-        policy.renewalFollowUpStatus !== 'Not Interested'
-      ).length}
-    />
-
-    <Stat
-      icon={<FileText />}
-      label="Upcoming Follow-ups (7 Days)"
-      value={policies.filter(policy => {
-        if (!policy.nextFollowUpDate) return false
-
-        const today = new Date()
-        today.setHours(0, 0, 0, 0)
-
-        const followDate = new Date(policy.nextFollowUpDate)
-        const days = Math.ceil((followDate - today) / 86400000)
-
-        return days > 0 &&
-          days <= 7 &&
-          policy.renewalFollowUpStatus !== 'Renewed' &&
-          policy.renewalFollowUpStatus !== 'Not Interested'
-      }).length}
-    />
-  </div>
-
-  {policies
-    .filter(policy =>
-      policy.nextFollowUpDate &&
-      policy.renewalFollowUpStatus !== 'Renewed' &&
-      policy.renewalFollowUpStatus !== 'Not Interested'
-    )
-    .map(policy => (
-      <div className="customer-card" key={policy.id}>
-        <h3>{policy.customerName}</h3>
-        <p>Policy No: {policy.policyNumber}</p>
-        <p>Follow-up Date: {policy.nextFollowUpDate}</p>
-        <p>Status: {policy.renewalFollowUpStatus || 'Pending'}</p>
-      </div>
-    ))}
+  <button
+    className="primary"
+    onClick={() => setActiveView('profile')}
+  >
+    <UserRound size={16} />
+    Edit My Profile
+  </button>
 </div>
+<div className="content-card">
+  <h3>Receipt Settings</h3>
+  <p>Customize your payment receipt footer message.</p>
 
+  <label>Receipt Footer Message</label>
+
+  <textarea
+    value={receiptFooter}
+    onChange={e => setReceiptFooter(e.target.value)}
+    placeholder="Enter receipt footer message"
+  />
+
+  <button
+    className="primary"
+    onClick={async () => {
+      try {
+        await setDoc(
+          doc(db, 'settings', 'company'),
+          { receiptFooter },
+          { merge: true }
+        );
+
+        alert('Receipt Settings Saved Successfully!');
+      } catch (err) {
+        alert('Save Error: ' + err.message);
+      }
+    }}
+  >
+    Save Receipt Settings
+  </button>
+</div>
 
         
-
-
-            
-
-            {/* PROFESSIONAL CHARTS */}
-            <div className="charts-grid">
-
-              {/* PREMIUM GROWTH CHART */}
-              <div className="content-card chart-card">
-                <h3>Premium Growth</h3>
-                <p>Last 6 Months Premium Performance</p>
-
-                <ResponsiveContainer width="100%" height={280}>
-                  <LineChart data={premiumGrowthData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis
-  tickFormatter={value =>
-    '₹' + Number(value).toLocaleString('en-IN')
-  }
-/>
-                    <Tooltip
-                      formatter={value =>
-                        '₹' + Number(value).toLocaleString('en-IN')
-                      }
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="premium"
-                      stroke="#D4A84F"
-                      strokeWidth={4}
-                      dot={{ r: 5, fill: '#D4A84F', stroke: '#102A43', strokeWidth: 2 }}
-                      activeDot={{ r: 8, fill: '#087E8B' }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-                 
-            {/* RENEWAL DUE DASHBOARD */}
-<div className="content-card pending-followup-card">
-  <h2>Policy Renewal Reminders</h2>
-
-  <div className="stats-grid pending-followup-grid">
-    
-    <Stat
-      icon={<FileText />}
-      label="Expired Policies"
-      value={policies.filter(policy => {
-        if (!policy.endDate) return false
-        const d = new Date(policy.endDate)
-        return !isNaN(d.getTime()) && d < new Date(new Date().toDateString())
-      }).length}
-    />
+      </div>
+    </div>
+  </section>
+)}
+       {/* DASHBOARD */}
+{activeView === 'dashboard' && (
+  <section className="sanvi-dashboard">
 
     
+
+    {dashboardDateFilter === 'custom' && (
+      <div className="dashboard-custom-dates">
+        <Field
+          label="Start Date"
+          type="date"
+          value={dashboardStartDate}
+          onChange={setDashboardStartDate}
+        />
+        <Field
+          label="End Date"
+          type="date"
+          value={dashboardEndDate}
+          onChange={setDashboardEndDate}
+        />
+      </div>
+    )}
+
+    {/* WELCOME BANNER */}
+    <div className="dashboard-welcome-banner"></div>
+
+    {/* SUMMARY CARDS */}
+    <div className="stats-grid dashboard-summary-grid">
       <Stat
-  icon={<FileText />}
-  label="Upcoming Renewals (Next 90 Days)"
-  value={policies.filter(policy => {
-    if (!policy.endDate) return false
+        icon={<Users />}
+        label="Total Customers"
+        value={customers.length}
+        onClick={() => setActiveView('customers')}
+      />
 
-    const d = new Date(policy.endDate)
-    if (isNaN(d.getTime())) return false
-
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-
-    const days = Math.ceil((d - today) / 86400000)
-
-    return days >= 0 && days <= 90
-  }).length}
-/>
       <Stat
-      icon={<FileText />}
-      label="Renewal Due Within 30 Days"
-      value={policies.filter(policy => {
-        if (!policy.endDate) return false
-        const d = new Date(policy.endDate)
-        if (isNaN(d.getTime())) return false
-        const today = new Date()
-        today.setHours(0, 0, 0, 0)
-        const days = Math.ceil((d - today) / 86400000)
-        return days >= 0 && days <= 30
-      }).length}
-    />
+        icon={<ShieldCheck />}
+        label="Total Policies"
+        value={policies.length}
+        onClick={() => setActiveView('policies')}
+      />
+
+      <Stat
+        icon={<IndianRupee />}
+        label="Total Premium"
+        value={'₹' + totalPremium.toLocaleString('en-IN')}
+        onClick={() => setActiveView('reports')}
+      />
+
+      <Stat
+        icon={<Handshake />}
+        label="Total Commission"
+        value={'₹' + totalCommission.toLocaleString('en-IN')}
+        onClick={() => setActiveView('reports')}
+      />
+    </div>
+
+    {/* MAIN DASHBOARD THREE COLUMNS */}
+    <div className="dashboard-main-grid">
+
+      {/* PREMIUM GROWTH */}
+      <div className="content-card chart-card dashboard-premium-card">
+        <div className="dashboard-card-heading">
+          <div>
+            <h3>Premium Growth</h3>
+            <p>Last 6 Months Performance</p>
+            <div className="premium-chart-heading">
+  <div className="premium-chart-title">
+    <BarChart3 size={22} />
+    <div>
+      <h3>Premium Growth</h3>
+      <p>Last 6 Months Premium Performance</p>
+    </div>
   </div>
 
-  {policies.map(policy => {
-    if (!policy.endDate) return null
+  <span className="premium-chart-period">
+    Last 6 Months <span>⌄</span>
+  </span>
+</div>
+          </div>
+        </div>
 
-    let endDate
-
-    if (/^\d{2}-\d{2}-\d{4}$/.test(policy.endDate)) {
-      const [day, month, year] = policy.endDate.split('-').map(Number)
-      endDate = new Date(year, month - 1, day)
-    } else {
-      endDate = new Date(policy.endDate)
+        <ResponsiveContainer width="100%" height={255}>
+          <AreaChart data={premiumGrowthData}>
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="#E7EDF3"
+            />
+            <XAxis
+              dataKey="month"
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={value =>
+                '₹' + Number(value).toLocaleString('en-IN')
+              }
+            />
+            <Tooltip
+              formatter={value =>
+                '₹' + Number(value).toLocaleString('en-IN')
+              }
+            />
+           <Area
+  type="monotone"
+  dataKey="premium"
+  stroke="#2878D0"
+  strokeWidth={3}
+  fill="#8EC5FF"
+  fillOpacity={0.35}
+  dot={{ r: 5, fill: '#2878D0', stroke: '#FFFFFF', strokeWidth: 2 }}
+  activeDot={{ r: 8, fill: '#087E8B' }}
+>
+  <LabelList
+    dataKey="premium"
+    position="top"
+    formatter={value =>
+      Number(value) >= 1000
+        ? `${Math.round(Number(value) / 1000)}K`
+        : Number(value) > 0
+          ? Number(value).toLocaleString('en-IN')
+          : ''
     }
+  />
+</Area>
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
 
-    if (isNaN(endDate.getTime())) return null
+      {/* POLICY DISTRIBUTION */}
+      <div className="content-card chart-card dashboard-policy-card">
+        <div className="dashboard-card-heading">
+          <div>
+            <h3>Policy Distribution</h3>
+            <p>Policies by Insurance Type</p>
+          </div>
+        </div>
 
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
+        {policyDistributionData.length > 0 ? (
+          <ResponsiveContainer width="100%" height={255}>
+            <PieChart>
+              <Pie
+                data={policyDistributionData}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="48%"
+                outerRadius={82}
+                innerRadius={48}
+                paddingAngle={3}
+              >
+                {policyDistributionData.map((entry, index) => (
+                  <Cell
+                    key={entry.name}
+                   fill={{
+  'Life Insurance': '#2878D0',
+  'Health Insurance': '#20A464',
+  'Motor Insurance': '#E5A23B',
+  'General Insurance': '#7656A5',
+  'Other': '#8A94A6'
+}[entry.name] || '#8A94A6'}
+                  />
+                ))}
 
-    const daysLeft = Math.ceil(
-      (endDate - today) / 86400000
+                            <Label
+                content={({ viewBox }) => {
+                  const { cx, cy } = viewBox
+
+                  return (
+                    <text
+                      x={cx}
+                      y={cy}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                    >
+                      <tspan
+                        x={cx}
+                        dy="-8"
+                        fontSize="23"
+                        fontWeight="800"
+                        fill="#102A43"
+                      >
+                        {policies.length}
+                      </tspan>
+
+                      <tspan
+                        x={cx}
+                        dy="22"
+                        fontSize="12"
+                        fill="#718096"
+                      >
+                        Policies
+                      </tspan>
+                    </text>
+                  )
+                }}
+              />
+              </Pie>
+              <Tooltip />
+              <Legend
+  verticalAlign="bottom"
+  height={55}
+  formatter={(value) => {
+    const item = policyDistributionData.find(
+      entry => entry.name === value
     )
 
-if (daysLeft > 90) return null
+    const total = policyDistributionData.reduce(
+      (sum, entry) => sum + Number(entry.value || 0),
+      0
+    )
 
-    const status = daysLeft < 0
-      ? 'Expired'
-      : daysLeft <= 7
-        ? 'Due Within 7 Days'
-        : daysLeft <= 15
-          ? 'Due Within 15 Days'
-          : 'Due Within 90 Days'
+    const count = Number(item?.value || 0)
 
-    return (
-      <div className="customer-card" key={policy.id}>
-        <h3>{policy.customerName}</h3>
-        <p>Policy No: {policy.policyNumber}</p>
-        <p>Company: {policy.company}</p>
-        <p>End Date: {policy.endDate}</p>
-        <p><b>Renewal Follow-up:</b></p>
+    const percentage = total > 0
+      ? Math.round((count / total) * 100)
+      : 0
 
-<select
-  value={policy.renewalFollowUpStatus || 'Pending'}
-  onChange={async (e) => {
-    try {
-      await updateDoc(doc(db, 'policies', policy.id), {
-        renewalFollowUpStatus: e.target.value
-      })
-      alert('Renewal Follow-up Status Updated')
-    } catch (error) {
-      alert('Error: ' + error.message)
-    }
-  }}
->
-  <option value="Pending">Pending</option>
-  <option value="Contacted">Contacted</option>
-  <option value="Interested">Interested</option>
-  <option value="Renewed">Renewed</option>
-  <option value="Not Interested">Not Interested</option>
-</select>
-<p><b>Next Follow-up Date:</b></p>
-
-<input
-  type="date"
-  value={policy.nextFollowUpDate || ''}
-  onChange={async (e) => {
-    try {
-      await updateDoc(doc(db, 'policies', policy.id), {
-        nextFollowUpDate: e.target.value
-      })
-      alert('Next Follow-up Date Saved')
-    } catch (error) {
-      alert('Error: ' + error.message)
-    }
+    return `${value} (${count}) - ${percentage}%`
   }}
 />
-        <button
-  className="primary"
-  onClick={() => {
-    const customer = customers.find(
-      c => c.name === policy.customerName
-    )
-
-    let phone = String(customer?.mobile || '').replace(/\D/g, '')
-
-    if (phone.length === 10) {
-      phone = '91' + phone
-    }
-
-    if (phone.length < 10) {
-      alert('Customer mobile number not found')
-      return
-    }
-
-    const message =
-      `नमस्कार ${policy.customerName},\n\n` +
-      `आपल्या Insurance Policy Renewal ची तारीख जवळ आली आहे.\n\n` +
-      `Policy Number: ${policy.policyNumber}\n` +
-      `Company: ${policy.company}\n` +
-      `Policy End Date: ${policy.endDate}\n\n` +
-      `कृपया वेळेत Policy Renew करून घ्यावी.\n\n` +
-      `Sanvi Insurance Consultancy`
-
-    window.open(
-      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
-      '_blank'
-    )
-  }}
->
-  WhatsApp Reminder
-</button>
-        <p><b>Status:</b> {status}</p>
-        <p>
-          <b>
-            {daysLeft < 0
-              ? `Expired ${Math.abs(daysLeft)} days ago`
-              : `${daysLeft} days remaining`}
-          </b>
-        </p>
+              
+            </PieChart>
+          </ResponsiveContainer>
+        ) : (
+          <div className="dashboard-empty-chart">
+            No policy data available.
+          </div>
+        )}
       </div>
-    )
-  })}
+
+      {/* QUICK ACTIONS */}
+      <div className="content-card quick-actions-card dashboard-quick-card">
+        <div className="dashboard-card-heading">
+          <div>
+            <h3 className="quick-actions-title">
+  <Zap size={20} />
+  Quick Actions
+</h3>
+            <p>Manage your business quickly</p>
+          </div>
+        </div>
+
+        <div className="quick-actions-grid">
+          <button
+            className="primary dashboard-action-blue"
+            onClick={() => {
+              setActiveView('customers')
+              setShowCustomerForm(true)
+              setEditingCustomer(null)
+              setCustomerForm(emptyCustomer)
+            }}
+          >
+            <Users size={19} />
+            <span>Add Customer</span>
+          </button>
+
+          <button
+            className="primary dashboard-action-green"
+            onClick={() => {
+              setActiveView('policies')
+              setShowPolicyForm(true)
+              setEditingPolicyId(null)
+              setPolicyForm(emptyPolicy)
+            }}
+          >
+            <ShieldPlus size={19} />
+            <span>Add Policy</span>
+          </button>
+
+          <button
+            className="primary dashboard-action-purple"
+            onClick={() => setActiveView('payments')}
+          >
+            <CreditCard size={19} />
+            <span>Add Payment</span>
+          </button>
+
+          <button
+            className="primary dashboard-action-gold"
+            onClick={() => setActiveView('reports')}
+          >
+            <BarChart3 size={19} />
+            <span>View Reports</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {/* BOTTOM DASHBOARD ROW */}
+    <div className="dashboard-bottom-grid">
+
+      {/* PENDING FOLLOW-UPS */}
+      <div className="content-card dashboard-bottom-card">
+        <div className="dashboard-card-heading">
+          <div>
+            <div className="followups-heading">
+  <h2>
+    <Bell size={21} />
+    Pending Renewal Follow-ups
+  </h2>
+
+  <button
+    className="followups-view-all"
+    onClick={() => setActiveView('policies')}
+  >
+    View All <ArrowRight size={16} />
+  </button>
+</div>
+            
+          </div>
+        </div>
+
+       <div className="followup-summary">
+
+  {/* OVERDUE FOLLOW-UPS */}
+  <div className="followup-overdue">
+    <div className="followup-icon">
+      <CalendarDays size={24} />
+    </div>
+
+    <div>
+      <span>Overdue Follow-ups</span>
+      <strong>
+        {policies.filter(policy =>
+          policy.nextFollowUpDate &&
+          policy.nextFollowUpDate <
+            new Date().toISOString().slice(0, 10) &&
+          policy.renewalFollowUpStatus !== 'Renewed' &&
+          policy.renewalFollowUpStatus !== 'Not Interested'
+        ).length}
+      </strong>
+    </div>
+  </div>
+
+  {/* THIS MONTH */}
+  <div className="followup-month">
+    <div className="followup-icon">
+      <CalendarDays size={24} />
+    </div>
+
+    <div>
+      <span>This Month</span>
+      <strong>
+        {policies.filter(policy => {
+          if (!policy.nextFollowUpDate) return false
+
+          const date = new Date(policy.nextFollowUpDate)
+          const today = new Date()
+
+          return (
+            !isNaN(date.getTime()) &&
+            date.getMonth() === today.getMonth() &&
+            date.getFullYear() === today.getFullYear() &&
+            policy.renewalFollowUpStatus !== 'Renewed' &&
+            policy.renewalFollowUpStatus !== 'Not Interested'
+          )
+        }).length}
+      </strong>
+    </div>
+  </div>
+
 </div>
 
-              {/* EMPLOYEE PREMIUM CHART */}
-              {role === 'owner' && (
-                <div className="content-card chart-card">
-                  <h3>Employee-wise Premium</h3>
-                  <p>Total premium generated by each employee</p>
-
-                  <ResponsiveContainer width="100%" height={280}>
-                    <BarChart data={employeePremiumChartData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="name" />
-                      <YAxis />
-                      <Tooltip
-                        formatter={value =>
-                          '₹' + Number(value).toLocaleString('en-IN')
-                        }
-                      />
-                      <Legend />
-                      <Bar
-                        dataKey="premium"
-                        name="Total Premium"
-                        fill="#087E8B"
-                        radius={[6, 6, 0, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
+        <div className="dashboard-followup-list">
+          {policies
+            .filter(policy =>
+              policy.nextFollowUpDate &&
+              policy.renewalFollowUpStatus !== 'Renewed' &&
+              policy.renewalFollowUpStatus !== 'Not Interested'
+            )
+            .sort((a, b) =>
+              (a.nextFollowUpDate || '').localeCompare(
+                b.nextFollowUpDate || ''
+              )
+            )
+            .slice(0, 4)
+            .map(policy => (
+              <div className="dashboard-followup-item" key={policy.id}>
+                <div>
+                  <strong>{policy.customerName}</strong>
+                  <small>
+                    Policy: {policy.policyNumber || '-'}
+                  </small>
                 </div>
-              )}
-                            {/* MONTHLY TARGET VS ACHIEVEMENT */}
-              {role === 'owner' && (
-                <div className="content-card chart-card">
-                  <h3>Monthly Target vs Achievement</h3>
-                  <p>Employee-wise monthly sales target comparison</p>
-
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={employeeTargetChartData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="name" />
-                      <YAxis
-  tickFormatter={value =>
-    '₹' + Number(value).toLocaleString('en-IN')
-  }
-/>
-                      <Tooltip
-                        formatter={value =>
-                          '₹' + Number(value).toLocaleString('en-IN')
-                        }
-                      />
-                      <Legend />
-                      <Bar
-                        dataKey="target"
-                        name="Monthly Target"
-                        fill="#D4A84F"
-                        radius={[6, 6, 0, 0]}
-                      />
-                      <Bar
-                        dataKey="achieved"
-                        name="Achieved Premium"
-                        fill="#087E8B"
-                        radius={[6, 6, 0, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
+                <div className="dashboard-followup-date">
+                  {policy.nextFollowUpDate}
                 </div>
-              )}
-                            {/* EMPLOYEE COMMISSION CHART */}
-              {role === 'owner' && (
-                <div className="content-card chart-card">
-                  <h3>Employee Commission</h3>
-                  <p>Total commission earned by each employee</p>
-
-                  <ResponsiveContainer width="100%" height={280}>
-                    <BarChart data={employeePremiumChartData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="name" />
-                      <YAxis
-  tickFormatter={value =>
-    '₹' + Number(value).toLocaleString('en-IN')
-  }
-/>
-                      <Tooltip
-                        formatter={value =>
-                          '₹' + Number(value).toLocaleString('en-IN')
-                        }
-                      />
-                      <Legend />
-                      <Bar
-                        dataKey="commission"
-                        name="Total Commission"
-                        fill="#D4A84F"
-                        radius={[6, 6, 0, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-              
-              {/* POLICY DISTRIBUTION CHART */}
-              <div className="content-card chart-card">
-                <h3>Policy Distribution</h3>
-                <p>Policies by Insurance Type</p>
-
-                {policyDistributionData.length > 0 ? (
-                  <ResponsiveContainer width="100%" height={280}>
-                    <PieChart>
-                      <Pie
-                        data={policyDistributionData}
-                        dataKey="value"
-                        nameKey="name"
-                        cx="50%"
-                        cy="50%"
-                        outerRadius={90}
-                        label
-                      >
-                        {policyDistributionData.map((entry, index) => (
-                          <Cell
-                            key={entry.name}
-                            fill={[
-                              '#102A43',
-                              '#087E8B',
-                              '#D4A84F',
-                              '#0B6570',
-                              '#B58A2A',
-                              '#1E5B89'
-                            ][index % 6]}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                      <Legend />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <p>No policy data available.</p>
-                )}
               </div>
+            ))}
 
-            </div>
-           
-<div className="content-card pending-followup-card">
-  <h2>Recent Customers</h2>
-
-      {customers.slice(0, 5).map(customer => (
-        <div className="list-row" key={customer.id}>
-          <div>
-            <b>{customer.name}</b>
-            <p>{customer.mobile}</p>
-          </div>
-          <CheckCircle color="green" />
+          {policies.filter(policy =>
+            policy.nextFollowUpDate &&
+            policy.renewalFollowUpStatus !== 'Renewed' &&
+            policy.renewalFollowUpStatus !== 'Not Interested'
+          ).length === 0 && (
+            <p className="dashboard-empty-text">
+              No pending follow-ups.
+            </p>
+          )}
         </div>
-      ))}
+      </div>
 
-      {customers.length === 0 && (
-        <p>No customers available.</p>
+      {/* TOP EMPLOYEE */}
+<div className="content-card dashboard-bottom-card dashboard-top-employee">
+
+  <div className="dashboard-card-heading top-employee-heading">
+    <h3>
+      <Trophy size={22} />
+      Top Performing Employee
+    </h3>
+
+    <button
+      className="top-employee-view-details"
+      onClick={() => setActiveView('employees')}
+    >
+      View Details <ArrowRight size={16} />
+    </button>
+  </div>
+
+  {role === 'owner' && employeeReports.length > 0 ? (
+    (() => {
+      const topEmployee = [...employeeReports].sort(
+        (a, b) =>
+          Number(b.achievement || 0) -
+          Number(a.achievement || 0)
+      )[0]
+
+      return (
+        <div className="top-employee-content">
+
+          <div className="employee-avatar">
+            <UserRound size={32} />
+          </div>
+
+          <div className="employee-details">
+            <h3>{topEmployee.name}</h3>
+
+            <div className="employee-achievement-info">
+  <span>Achievement</span>
+
+  <strong>
+    {Number(topEmployee.achievement || 0).toFixed(1)}%
+  </strong>
+</div>
+          </div>
+
+         <img
+  src="/trophy-mockup-wide.png"
+  alt="Top Performing Trophy"
+  className="employee-trophy-image"
+/>
+        </div>
+      )
+    })()
+  ) : (
+    <p className="dashboard-empty-text">
+      No employee data available.
+    </p>
+  )}
+
+</div>
+      {/* BUSINESS PROMOTION BANNER */}
+      <div className="dashboard-business-banner">
+        <div className="business-banner-icon">
+          <ShieldCheck size={38} />
+        </div>
+
+        <h3>Grow Your Business</h3>
+        <h2>with Sanvi Insurance Consultancy</h2>
+        <p>
+          Secure Tomorrow. Build Trust. Protect Every Family.
+        </p>
+
+        <button
+          onClick={() => setActiveView('customers')}
+        >
+          Manage Customers
+        </button>
+      </div>
+    </div>
+
+    {/* EXTRA FEATURES - KEEP EXISTING FUNCTIONALITY */}
+    <details className="dashboard-extra-details">
+      <summary>
+        More Dashboard Details – Renewals & Employee Reports
+      </summary>
+
+      {/* POLICY RENEWAL REMINDERS */}
+      <div className="content-card pending-followup-card">
+        <h3>Policy Renewal Reminders</h3>
+
+        <div className="stats-grid pending-followup-grid">
+          <Stat
+            icon={<CalendarDays />}
+            label="Expired Policies"
+            value={policies.filter(policy => {
+              if (!policy.endDate) return false
+              const d = new Date(policy.endDate)
+              return !isNaN(d.getTime()) &&
+                d < new Date(new Date().toDateString())
+            }).length}
+          />
+
+          <Stat
+            icon={<FileText />}
+            label="Upcoming Renewals (Next 90 Days)"
+            value={policies.filter(policy => {
+              if (!policy.endDate) return false
+              const d = new Date(policy.endDate)
+              if (isNaN(d.getTime())) return false
+
+              const today = new Date()
+              today.setHours(0, 0, 0, 0)
+
+              const days = Math.ceil((d - today) / 86400000)
+              return days >= 0 && days <= 90
+            }).length}
+          />
+
+          <Stat
+            icon={<FileText />}
+            label="Renewal Due Within 30 Days"
+            value={policies.filter(policy => {
+              if (!policy.endDate) return false
+              const d = new Date(policy.endDate)
+              if (isNaN(d.getTime())) return false
+
+              const today = new Date()
+              today.setHours(0, 0, 0, 0)
+
+              const days = Math.ceil((d - today) / 86400000)
+              return days >= 0 && days <= 30
+            }).length}
+          />
+        </div>
+
+        {policies.map(policy => {
+          if (!policy.endDate) return null
+
+          let endDate
+
+          if (/^\d{2}-\d{2}-\d{4}$/.test(policy.endDate)) {
+            const [day, month, year] =
+              policy.endDate.split('-').map(Number)
+            endDate = new Date(year, month - 1, day)
+          } else {
+            endDate = new Date(policy.endDate)
+          }
+
+          if (isNaN(endDate.getTime())) return null
+
+          const today = new Date()
+          today.setHours(0, 0, 0, 0)
+
+          const daysLeft = Math.ceil(
+            (endDate - today) / 86400000
+          )
+
+          if (daysLeft > 90) return null
+
+          const status = daysLeft < 0
+            ? 'Expired'
+            : daysLeft <= 7
+              ? 'Due Within 7 Days'
+              : daysLeft <= 15
+                ? 'Due Within 15 Days'
+                : 'Due Within 90 Days'
+
+          return (
+            <div className="customer-card" key={policy.id}>
+              <h3>{policy.customerName}</h3>
+              <p>Policy No: {policy.policyNumber}</p>
+              <p>Company: {policy.company}</p>
+              <p>End Date: {policy.endDate}</p>
+
+              <label>Renewal Follow-up</label>
+              <select
+                value={policy.renewalFollowUpStatus || 'Pending'}
+                onChange={async e => {
+                  try {
+                    await updateDoc(
+                      doc(db, 'policies', policy.id),
+                      { renewalFollowUpStatus: e.target.value }
+                    )
+                    alert('Renewal Follow-up Status Updated')
+                  } catch (error) {
+                    alert('Error: ' + error.message)
+                  }
+                }}
+              >
+                <option value="Pending">Pending</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Interested">Interested</option>
+                <option value="Renewed">Renewed</option>
+                <option value="Not Interested">Not Interested</option>
+              </select>
+
+              <label>Next Follow-up Date</label>
+              <input
+                type="date"
+                value={policy.nextFollowUpDate || ''}
+                onChange={async e => {
+                  try {
+                    await updateDoc(
+                      doc(db, 'policies', policy.id),
+                      { nextFollowUpDate: e.target.value }
+                    )
+                    alert('Next Follow-up Date Saved')
+                  } catch (error) {
+                    alert('Error: ' + error.message)
+                  }
+                }}
+              />
+
+              <button
+                className="primary"
+                onClick={() => {
+                  const customer = customers.find(
+                    c => c.name === policy.customerName
+                  )
+
+                  let phone = String(
+                    customer?.mobile || ''
+                  ).replace(/\D/g, '')
+
+                  if (phone.length === 10) {
+                    phone = '91' + phone
+                  }
+
+                  if (phone.length < 10) {
+                    alert('Customer mobile number not found')
+                    return
+                  }
+
+                  const message =
+                    `नमस्कार ${policy.customerName},\n\n` +
+                    `आपल्या Insurance Policy Renewal ची तारीख जवळ आली आहे.\n\n` +
+                    `Policy Number: ${policy.policyNumber}\n` +
+                    `Company: ${policy.company}\n` +
+                    `Policy End Date: ${policy.endDate}\n\n` +
+                    `कृपया वेळेत Policy Renew करून घ्यावी.\n\n` +
+                    `Sanvi Insurance Consultancy`
+
+                  window.open(
+                    `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+                    '_blank'
+                  )
+                }}
+              >
+                WhatsApp Reminder
+              </button>
+
+              <p><b>Status:</b> {status}</p>
+              <p>
+                <b>
+                  {daysLeft < 0
+                    ? `Expired ${Math.abs(daysLeft)} days ago`
+                    : `${daysLeft} days remaining`}
+                </b>
+              </p>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* EMPLOYEE PERFORMANCE CHARTS */}
+      {role === 'owner' && (
+        <div className="charts-grid">
+
+          <div className="content-card chart-card">
+            <h3>Employee-wise Premium</h3>
+            <ResponsiveContainer width="100%" height={280}>
+              <BarChart data={employeePremiumChartData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip
+                  formatter={value =>
+                    '₹' + Number(value).toLocaleString('en-IN')
+                  }
+                />
+                <Legend />
+                <Bar
+                  dataKey="premium"
+                  name="Total Premium"
+                  fill="#087E8B"
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="content-card chart-card">
+            <h3>Monthly Target vs Achievement</h3>
+            <ResponsiveContainer width="100%" height={280}>
+              <BarChart data={employeeTargetChartData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip
+                  formatter={value =>
+                    '₹' + Number(value).toLocaleString('en-IN')
+                  }
+                />
+                <Legend />
+                <Bar
+                  dataKey="target"
+                  name="Monthly Target"
+                  fill="#D4A84F"
+                />
+                <Bar
+                  dataKey="achieved"
+                  name="Achieved Premium"
+                  fill="#087E8B"
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="content-card chart-card">
+            <h3>Employee Commission</h3>
+            <ResponsiveContainer width="100%" height={280}>
+              <BarChart data={employeePremiumChartData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip
+                  formatter={value =>
+                    '₹' + Number(value).toLocaleString('en-IN')
+                  }
+                />
+                <Legend />
+                <Bar
+                  dataKey="commission"
+                  name="Total Commission"
+                  fill="#D4A84F"
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       )}
-      </div>            
 
-          </section>
+      {/* RECENT CUSTOMERS */}
+      <div className="content-card pending-followup-card">
+        <h3>Recent Customers</h3>
+
+        {customers.slice(0, 5).map(customer => (
+          <div className="list-row" key={customer.id}>
+            <div>
+              <b>{customer.name}</b>
+              <p>{customer.mobile}</p>
+            </div>
+            <CheckCircle color="green" />
+          </div>
+        ))}
+
+        {customers.length === 0 && (
+          <p>No customers available.</p>
         )}
+      </div>
+    </details>
+
+  </section>
+)}
 {/* PAYMENTS */}
 {activeView === 'payments' && (
   <section className="content-card">
@@ -3205,7 +3884,7 @@ if (daysLeft > 90) return null
   <button
     className="primary"
     type="button"
-    onClick={handleDownloadReceipt}
+    onClick={() => handleDownloadReceipt()}
   >
     Download Payment Receipt PDF
   </button>
@@ -3489,7 +4168,7 @@ if (daysLeft > 90) return null
 <div className="report-mini-stats">
 
   <div className="report-mini-stat">
-    <FileText size={18} />
+    <ShieldPlus size={18} />
     <span>Total Policies</span>
     <strong>{emp.policies}</strong>
   </div>
@@ -3861,7 +4540,7 @@ if (daysLeft > 90) return null
 }
 
 // STAT CARD
-function Stat({ icon, label, value }) {
+function Stat({ icon, label, value, onClick }) {
   return (
     <div className="stat-card">
       <div className="stat-icon">{icon}</div>
@@ -3870,6 +4549,17 @@ function Stat({ icon, label, value }) {
         <p>{label}</p>
         <strong>{value}</strong>
       </div>
+
+      {onClick && (
+        <button
+          type="button"
+          className="stat-card-arrow"
+          onClick={onClick}
+          aria-label={`Open ${label}`}
+        >
+          ›
+        </button>
+      )}
     </div>
   )
 }
