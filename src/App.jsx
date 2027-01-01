@@ -2505,71 +2505,7 @@ if (daysLeft > 90) return null
         <p>No customers available.</p>
       )}
       </div>            
-<div className="content-card pending-followup-card">
-  <h3>Payment History</h3>
-  <div className="form-grid payment-filter">
 
-  <Field
-    label="Search Customer"
-    value={paymentSearch}
-    onChange={v => setPaymentSearch(v)}
-    placeholder="Enter customer name"
-  />
-
-  <Field
-    label="Filter by Payment Date"
-    type="date"
-    value={paymentDateFilter}
-    onChange={v => setPaymentDateFilter(v)}
-  />
-
-</div>
-
-  {payments.length > 0 ? (
-    <table>
-      <thead>
-        <tr>
-          <th>Customer Name</th>
-          <th>Amount</th>
-          <th>Payment Date</th>
-          <th>Payment Mode</th>
-          <th>Notes</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {[...payments]
-  .filter(payment => {
-    const matchesName = (payment.customerName || '')
-      .toLowerCase()
-      .includes(paymentSearch.toLowerCase())
-
-    const matchesDate = !paymentDateFilter ||
-      payment.paymentDate === paymentDateFilter
-
-    return matchesName && matchesDate
-  })
-  .sort((a, b) =>
-    (b.paymentDate || '').localeCompare(a.paymentDate || '')
-  )
-  .slice(0, 10)
-          .map(payment => (
-            <tr key={payment.id}>
-              <td>{payment.customerName || '-'}</td>
-              <td>
-                ₹{Number(payment.amount || 0).toLocaleString('en-IN')}
-              </td>
-              <td>{payment.paymentDate || '-'}</td>
-              <td>{payment.paymentMode || '-'}</td>
-              <td>{payment.notes || '-'}</td>
-            </tr>
-          ))}
-      </tbody>
-    </table>
-  ) : (
-    <p>No payments available.</p>
-  )}
-</div>
           </section>
         )}
 {/* PAYMENTS */}
@@ -2691,6 +2627,71 @@ if (daysLeft > 90) return null
       )}
 
     </div>
+    <div className="content-card pending-followup-card">
+  <h3>Payment History</h3>
+  <div className="form-grid payment-filter">
+
+  <Field
+    label="Search Customer"
+    value={paymentSearch}
+    onChange={v => setPaymentSearch(v)}
+    placeholder="Enter customer name"
+  />
+
+  <Field
+    label="Filter by Payment Date"
+    type="date"
+    value={paymentDateFilter}
+    onChange={v => setPaymentDateFilter(v)}
+  />
+
+</div>
+
+  {payments.length > 0 ? (
+    <table>
+      <thead>
+        <tr>
+          <th>Customer Name</th>
+          <th>Amount</th>
+          <th>Payment Date</th>
+          <th>Payment Mode</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {[...payments]
+  .filter(payment => {
+    const matchesName = (payment.customerName || '')
+      .toLowerCase()
+      .includes(paymentSearch.toLowerCase())
+
+    const matchesDate = !paymentDateFilter ||
+      payment.paymentDate === paymentDateFilter
+
+    return matchesName && matchesDate
+  })
+  .sort((a, b) =>
+    (b.paymentDate || '').localeCompare(a.paymentDate || '')
+  )
+  .slice(0, 10)
+          .map(payment => (
+            <tr key={payment.id}>
+              <td>{payment.customerName || '-'}</td>
+              <td>
+                ₹{Number(payment.amount || 0).toLocaleString('en-IN')}
+              </td>
+              <td>{payment.paymentDate || '-'}</td>
+              <td>{payment.paymentMode || '-'}</td>
+              <td>{payment.notes || '-'}</td>
+            </tr>
+          ))}
+      </tbody>
+    </table>
+  ) : (
+    <p>No payments available.</p>
+  )}
+</div>
 
   </section>
 )}
@@ -3043,7 +3044,7 @@ if (daysLeft > 90) return null
               placeholder="Search policy..."
             />
             {selectedCustomer && (
-              <div className="content-card pending-followup-card">
+              <div className="content-card pending-followup-card payment-history-section">
                 <div className="section-heading">
                   <div>
                     <h2>Customer Profile</h2>
