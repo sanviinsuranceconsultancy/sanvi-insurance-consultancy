@@ -853,9 +853,10 @@ const savePayment = async e => {
   }
 }
 
-  // Download Payment Receipt PDF
-const handleDownloadReceipt = async () => {
-  if (!lastPaymentReceipt) return
+  
+// Download Payment Receipt PDF
+const handleDownloadReceipt = async (payment = lastPaymentReceipt) => {
+  if (!payment) return
 
   const pdf = new jsPDF()
 
@@ -879,103 +880,104 @@ const handleDownloadReceipt = async () => {
     ctx.drawImage(logo, 0, 0)
 
     pdf.addImage(
-  canvas.toDataURL('image/png'),
-  'PNG',
-  12,
-  8,
-  40,
-  32
-)
+      canvas.toDataURL('image/png'),
+      'PNG',
+      12,
+      8,
+      40,
+      32
+    )
   }
 
   pdf.setFont('helvetica', 'bold')
-pdf.setFontSize(18)
-pdf.setTextColor(15, 45, 85)
+  pdf.setFontSize(18)
+  pdf.setTextColor(15, 45, 85)
 
-pdf.text('SANVI INSURANCE CONSULTANCY', 130, 25, {
-  align: 'center'
-})
+  pdf.text('SANVI INSURANCE CONSULTANCY', 130, 25, {
+    align: 'center'
+  })
 
-pdf.setFont('helvetica', 'normal')
-
+  pdf.setFont('helvetica', 'normal')
   pdf.setFontSize(16)
+
   pdf.text('PAYMENT RECEIPT', 105, 45, {
     align: 'center'
   })
 
+  // Receipt Number
+  pdf.setFillColor(220, 235, 255)
+  pdf.roundedRect(15, 55, 180, 17, 3, 3, 'F')
+
+  pdf.setFont('helvetica', 'bold')
+  pdf.setFontSize(12)
+  pdf.setTextColor(15, 55, 105)
+
+  pdf.text(
+    `RECEIPT NO: SIC-${String(payment.receiptNumber || 0).padStart(3, '0')}`,
+    105,
+    66,
+    { align: 'center' }
+  )
+
+  pdf.setFont('helvetica', 'normal')
+  pdf.setTextColor(0, 0, 0)
   pdf.setFontSize(11)
 
-  // Receipt Number Highlight
-pdf.setFillColor(220, 235, 255)
-pdf.roundedRect(15, 55, 180, 17, 3, 3, 'F')
+  // Customer Details
+  pdf.setFillColor(255, 255, 255)
+  pdf.roundedRect(15, 80, 180, 85, 4, 4, 'F')
 
-pdf.setFont('helvetica', 'bold')
-pdf.setFontSize(12)
-pdf.setTextColor(15, 55, 105)
+  pdf.setDrawColor(190, 210, 235)
+  pdf.roundedRect(15, 80, 180, 85, 4, 4, 'S')
 
-pdf.text(
-  `RECEIPT NO: SIC-${String(lastPaymentReceipt.receiptNumber).padStart(3, '0')}`,
-  105,
-  66,
-  { align: 'center' }
-)
+  pdf.setFont('helvetica', 'bold')
+  pdf.setTextColor(15, 55, 105)
+  pdf.text('CUSTOMER DETAILS', 22, 92)
 
-pdf.setFont('helvetica', 'normal')
-pdf.setTextColor(0, 0, 0)
-pdf.setFontSize(11)
+  pdf.setFont('helvetica', 'normal')
+  pdf.setTextColor(35, 45, 60)
 
-  // Customer Details Card
-pdf.setFillColor(255, 255, 255)
-pdf.roundedRect(15, 80, 180, 85, 4, 4, 'F')
+  pdf.text(`Customer: ${payment.customerName || '-'}`, 22, 106)
+  pdf.text(`Mobile: ${payment.mobile || '-'}`, 22, 119)
+  pdf.text(`Amount: Rs. ${payment.amount || 0}`, 22, 132)
+  pdf.text(`Payment Date: ${payment.paymentDate || '-'}`, 22, 145)
+  pdf.text(`Payment Mode: ${payment.paymentMode || '-'}`, 22, 158)
 
-pdf.setDrawColor(190, 210, 235)
-pdf.roundedRect(15, 80, 180, 85, 4, 4, 'S')
+  // Thank You Section
+  pdf.setFillColor(220, 235, 255)
+  pdf.roundedRect(20, 175, 170, 18, 3, 3, 'F')
 
-pdf.setFont('helvetica', 'bold')
-pdf.setTextColor(15, 55, 105)
-pdf.text('CUSTOMER DETAILS', 22, 92)
+  pdf.setFont('helvetica', 'bold')
+  pdf.setFontSize(12)
+  pdf.setTextColor(15, 55, 105)
 
-pdf.setFont('helvetica', 'normal')
-pdf.setTextColor(35, 45, 60)
+  pdf.text('THANK YOU FOR YOUR PAYMENT!', 105, 187, {
+    align: 'center'
+  })
 
-pdf.text(`Customer: ${lastPaymentReceipt.customerName}`, 22, 106)
-pdf.text(`Mobile: ${lastPaymentReceipt.mobile}`, 22, 119)
-pdf.text(`Amount: Rs. ${lastPaymentReceipt.amount}`, 22, 132)
-pdf.text(`Payment Date: ${lastPaymentReceipt.paymentDate}`, 22, 145)
-pdf.text(`Payment Mode: ${lastPaymentReceipt.paymentMode}`, 22, 158)
+  // Signature
+  pdf.setDrawColor(15, 55, 105)
+  pdf.setLineWidth(0.6)
+  pdf.line(135, 220, 190, 220)
 
- // Thank You Section
-pdf.setFillColor(220, 235, 255)
-pdf.roundedRect(20, 175, 170, 18, 3, 3, 'F')
+  pdf.setFont('helvetica', 'normal')
+  pdf.setFontSize(10)
+  pdf.setTextColor(40, 50, 65)
 
-pdf.setFont('helvetica', 'bold')
-pdf.setFontSize(12)
-pdf.setTextColor(15, 55, 105)
+  pdf.text('Authorized Signature', 162, 227, {
+    align: 'center'
+  })
 
-pdf.text('THANK YOU FOR YOUR PAYMENT!', 105, 187, {
-  align: 'center'
-})
+  pdf.setFontSize(9)
+  pdf.text('Sanvi Insurance Consultancy', 162, 233, {
+    align: 'center'
+  })
 
-// Signature Section
-pdf.setDrawColor(15, 55, 105)
-pdf.setLineWidth(0.6)
-pdf.line(135, 220, 190, 220)
-
-pdf.setFont('helvetica', 'normal')
-pdf.setFontSize(10)
-pdf.setTextColor(40, 50, 65)
-
-pdf.text('Authorized Signature', 162, 227, {
-  align: 'center'
-})
-
-pdf.setFontSize(9)
-pdf.text('Sanvi Insurance Consultancy', 162, 233, {
-  align: 'center'
-})
-
-  pdf.save(`Receipt_${lastPaymentReceipt.receiptId}.pdf`)
+  pdf.save(
+    `Receipt_SIC-${String(payment.receiptNumber || 0).padStart(3, '0')}.pdf`
+  )
 }
+
 // EDIT POLICY
 const editPolicy = policy => {
   setEditingPolicyId(policy.id)
@@ -2647,50 +2649,70 @@ if (daysLeft > 90) return null
 
 </div>
 
-  {payments.length > 0 ? (
-    <table>
-      <thead>
-        <tr>
-          <th>Customer Name</th>
-          <th>Amount</th>
-          <th>Payment Date</th>
-          <th>Payment Mode</th>
-          <th>Notes</th>
+<table>
+  <thead>
+    <tr>
+      <th>Customer Name</th>
+      <th>Amount</th>
+      <th>Payment Date</th>
+      <th>Payment Mode</th>
+      <th>Notes</th>
+      <th>Receipt Number</th>
+      <th>Download Receipt</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {[...payments]
+      .filter(payment => {
+        const matchesName = (payment.customerName || '')
+          .toLowerCase()
+          .includes(paymentSearch.toLowerCase())
+
+        const matchesDate = !paymentDateFilter ||
+          payment.paymentDate === paymentDateFilter
+
+        return matchesName && matchesDate
+      })
+      .sort((a, b) =>
+        (b.paymentDate || '').localeCompare(a.paymentDate || '')
+      )
+      .slice(0, 10)
+      .map(payment => (
+        <tr key={payment.id}>
+          <td>{payment.customerName || '-'}</td>
+
+          <td>
+            ₹{Number(payment.amount || 0).toLocaleString('en-IN')}
+          </td>
+
+          <td>{payment.paymentDate || '-'}</td>
+
+          <td>{payment.paymentMode || '-'}</td>
+
+          <td>{payment.notes || '-'}</td>
+
+          <td>
+            {payment.receiptNumber
+              ? `SIC-${String(payment.receiptNumber).padStart(3, '0')}`
+              : 'Not Available'}
+          </td>
+
+          <td>
+            <button
+              type="button"
+              className="primary"
+              disabled={!payment.receiptNumber}
+              onClick={() => handleDownloadReceipt(payment)}
+            >
+              Download Receipt
+            </button>
+          </td>
         </tr>
-      </thead>
+      ))}
+  </tbody>
+</table>
 
-      <tbody>
-        {[...payments]
-  .filter(payment => {
-    const matchesName = (payment.customerName || '')
-      .toLowerCase()
-      .includes(paymentSearch.toLowerCase())
-
-    const matchesDate = !paymentDateFilter ||
-      payment.paymentDate === paymentDateFilter
-
-    return matchesName && matchesDate
-  })
-  .sort((a, b) =>
-    (b.paymentDate || '').localeCompare(a.paymentDate || '')
-  )
-  .slice(0, 10)
-          .map(payment => (
-            <tr key={payment.id}>
-              <td>{payment.customerName || '-'}</td>
-              <td>
-                ₹{Number(payment.amount || 0).toLocaleString('en-IN')}
-              </td>
-              <td>{payment.paymentDate || '-'}</td>
-              <td>{payment.paymentMode || '-'}</td>
-              <td>{payment.notes || '-'}</td>
-            </tr>
-          ))}
-      </tbody>
-    </table>
-  ) : (
-    <p>No payments available.</p>
-  )}
 </div>
 
   </section>
@@ -3191,35 +3213,56 @@ if (daysLeft > 90) return null
 
 <hr />
 
-                  <h3>Payment History</h3>
+<h3>Payment History</h3>
 
-                  <h3>
-                    Total Paid: ₹
-                    {payments
-                      .filter(p => String(p.customerId) === String(selectedCustomer.id))
-                      .reduce((total, p) => total + Number(p.amount || 0), 0)
-                      .toLocaleString('en-IN')}
-                  </h3>
+<h3>
+  Total Paid: ₹
+  {payments
+    .filter(p => String(p.customerId) === String(selectedCustomer.id))
+    .reduce((total, p) => total + Number(p.amount || 0), 0)
+    .toLocaleString('en-IN')}
+</h3>
 
-                  {payments
-                    .filter(p => String(p.customerId) === String(selectedCustomer.id))
-                    .sort((a, b) =>
-                      (b.paymentDate || '').localeCompare(a.paymentDate || '')
-                    )
-                    .map(payment => (
-                      <div className="customer-card" key={payment.id}>
-                        <p><b>Amount:</b> ₹{payment.amount}</p>
-                        <p><b>Date:</b> {payment.paymentDate || '-'}</p>
-                        <p><b>Mode:</b> {payment.paymentMode}</p>
-                        <p><b>Notes:</b> {payment.notes || '-'}</p>
-                      </div>
-                    ))}
+{payments
+  .filter(p => String(p.customerId) === String(selectedCustomer.id))
+  .sort((a, b) =>
+    (b.paymentDate || '').localeCompare(a.paymentDate || '')
+  )
+  .map(payment => (
+    <div className="customer-card" key={payment.id}>
 
-                  {payments.filter(
-                    p => p.customerId === selectedCustomer.id
-                  ).length === 0 && (
-                      <p>No payment history found.</p>
-                    )}
+      <p><b>Receipt Number:</b> 
+        {payment.receiptNumber
+          ? `SIC-${String(payment.receiptNumber).padStart(3, '0')}`
+          : 'Not Available'}
+      </p>
+
+      <p><b>Amount:</b> ₹{payment.amount}</p>
+
+      <p><b>Date:</b> {payment.paymentDate || '-'}</p>
+
+      <p><b>Mode:</b> {payment.paymentMode || '-'}</p>
+
+      <p><b>Notes:</b> {payment.notes || '-'}</p>
+
+      <button
+        type="button"
+        className="primary"
+        disabled={!payment.receiptNumber}
+        onClick={() => handleDownloadReceipt(payment)}
+      >
+        Download Receipt PDF
+      </button>
+
+    </div>
+  ))}
+
+{payments.filter(
+  p => String(p.customerId) === String(selectedCustomer.id)
+).length === 0 && (
+  <p>No payment history found.</p>
+)}
+
                 </div>
               </div>
             )}
