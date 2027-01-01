@@ -471,6 +471,8 @@ const handleAllEmployeesExcelExport = () => {
   const [customers, setCustomers] = useState([])
 const [policies, setPolicies] = useState([])
 const [payments, setPayments] = useState([])
+const [paymentSearch, setPaymentSearch] = useState('')
+const [paymentDateFilter, setPaymentDateFilter] = useState('')
 const [employees, setEmployees] = useState([])
 const [targetInputs, setTargetInputs] = useState({})
 
@@ -491,6 +493,7 @@ const [paymentForm, setPaymentForm] = useState({
 const [lastPaymentReceipt, setLastPaymentReceipt] = useState(null)
 
 const [showCustomerForm, setShowCustomerForm] = useState(false)
+const [showPaymentForm, setShowPaymentForm] = useState(true)
 const [showPolicyForm, setShowPolicyForm] = useState(false)
 const [editingPolicyId, setEditingPolicyId] = useState(null)
 const [showEmployeeForm, setShowEmployeeForm] = useState(false)
@@ -1873,6 +1876,13 @@ const handleExportExcel = () => {
             <FileText size={18} />
             Policies
           </button>
+                    <button
+            className={activeView === 'payments' ? 'active' : ''}
+            onClick={() => setActiveView('payments')}
+          >
+            <CreditCard size={18} />
+            Payments
+          </button>
 
           {role === 'owner' && (
             <button
@@ -2497,6 +2507,23 @@ if (daysLeft > 90) return null
       </div>            
 <div className="content-card pending-followup-card">
   <h3>Payment History</h3>
+  <div className="form-grid payment-filter">
+
+  <Field
+    label="Search Customer"
+    value={paymentSearch}
+    onChange={v => setPaymentSearch(v)}
+    placeholder="Enter customer name"
+  />
+
+  <Field
+    label="Filter by Payment Date"
+    type="date"
+    value={paymentDateFilter}
+    onChange={v => setPaymentDateFilter(v)}
+  />
+
+</div>
 
   {payments.length > 0 ? (
     <table>
@@ -2512,10 +2539,20 @@ if (daysLeft > 90) return null
 
       <tbody>
         {[...payments]
-          .sort((a, b) =>
-            (b.paymentDate || '').localeCompare(a.paymentDate || '')
-          )
-          .slice(0, 10)
+  .filter(payment => {
+    const matchesName = (payment.customerName || '')
+      .toLowerCase()
+      .includes(paymentSearch.toLowerCase())
+
+    const matchesDate = !paymentDateFilter ||
+      payment.paymentDate === paymentDateFilter
+
+    return matchesName && matchesDate
+  })
+  .sort((a, b) =>
+    (b.paymentDate || '').localeCompare(a.paymentDate || '')
+  )
+  .slice(0, 10)
           .map(payment => (
             <tr key={payment.id}>
               <td>{payment.customerName || '-'}</td>
@@ -2535,7 +2572,128 @@ if (daysLeft > 90) return null
 </div>
           </section>
         )}
+{/* PAYMENTS */}
+{activeView === 'payments' && (
+  <section className="content-card">
 
+    <div className="section-heading">
+      <div>
+        <h2>Payment Management</h2>
+        <p>Record customer payments and generate receipts</p>
+      </div>
+    </div>
+
+    <div className="customer-form">
+
+      <h3>Add Customer Payment</h3>
+
+      <form onSubmit={savePayment}>
+
+        <div className="form-grid">
+
+          <label>
+            Select Customer
+            <select
+              value={selectedCustomer?.id || ''}
+              onChange={e => {
+                const customer = customers.find(
+                  c => c.id === e.target.value
+                )
+                setSelectedCustomer(customer || null)
+              }}
+              required
+            >
+              <option value="">Select Customer</option>
+
+              {customers.map(customer => (
+                <option key={customer.id} value={customer.id}>
+                  {customer.name} - {customer.mobile}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <Field
+            label="Payment Amount (₹)"
+            type="number"
+            value={paymentForm.amount}
+            onChange={v => setPaymentForm({
+              ...paymentForm,
+              amount: v
+            })}
+            required
+          />
+
+          <Field
+            label="Payment Date"
+            type="date"
+            value={paymentForm.paymentDate}
+            onChange={v => setPaymentForm({
+              ...paymentForm,
+              paymentDate: v
+            })}
+            required
+          />
+
+          <label>
+            Payment Mode
+            <select
+              value={paymentForm.paymentMode}
+              onChange={e => setPaymentForm({
+                ...paymentForm,
+                paymentMode: e.target.value
+              })}
+            >
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </label>
+
+          <Field
+            label="Notes"
+            value={paymentForm.notes}
+            onChange={v => setPaymentForm({
+              ...paymentForm,
+              notes: v
+            })}
+          />
+
+        </div>
+
+        <button
+          type="submit"
+          className="primary"
+          disabled={saving || !selectedCustomer}
+        >
+          {saving ? 'Saving Payment...' : 'Save Payment'}
+        </button>
+
+      </form>
+
+      {lastPaymentReceipt && (
+        <div className="receipt-success">
+          <h3>Payment Saved Successfully!</h3>
+
+          <p>
+            Receipt No: SIC-
+            {String(lastPaymentReceipt.receiptNumber).padStart(3, '0')}
+          </p>
+
+          <button
+            className="primary"
+            onClick={handleDownloadReceipt}
+          >
+            Download Payment Receipt
+          </button>
+        </div>
+      )}
+
+    </div>
+
+  </section>
+)}
         {/* CUSTOMERS */}
         {activeView === 'customers' && (
           <section className="content-card">

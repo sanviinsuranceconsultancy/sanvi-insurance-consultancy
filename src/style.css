@@ -5150,3 +5150,224 @@ header span {
 .topbar button {
   border-radius: 9px !important;
 }
+/* SANVI PREMIUM DASHBOARD SUMMARY CARDS */
+
+.stats-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  margin: 22px 0 !important;
+}
+
+.stats-grid .stat-card {
+  min-width: 0 !important;
+  min-height: 125px !important;
+  padding: 20px 16px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #DCE7ED !important;
+  border-top: 4px solid #D4A84F !important;
+  border-radius: 14px !important;
+  box-shadow: 0 5px 18px rgba(16, 42, 67, 0.08) !important;
+}
+
+@media (max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 650px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+/* SANVI SUMMARY CARD TEXT DESIGN */
+
+.stats-grid .stat-card h3 {
+  color: #52677B !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+.stats-grid .stat-card strong {
+  color: #102A43 !important;
+  font-size: 25px !important;
+  font-weight: 900 !important;
+}
+
+.stats-grid .stat-card svg {
+  color: #087E8B !important;
+  width: 25px !important;
+  height: 25px !important;
+}
+/* SANVI DASHBOARD CONTENT SPACING */
+
+.main-content {
+  background: #F4F7FA !important;
+}
+
+.dashboard-content {
+  width: 100% !important;
+  max-width: 1600px !important;
+  margin: 0 auto !important;
+  padding: 24px !important;
+}
+
+.content-card {
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 650px) {
+  .dashboard-content {
+    padding: 14px !important;
+  }
+}
+/* SANVI PREMIUM QUICK ACTION BUTTONS */
+
+.quick-actions-card {
+  border-top: 4px solid #D4A84F !important;
+  border-radius: 15px !important;
+  padding: 22px !important;
+  box-shadow: 0 5px 18px rgba(16, 42, 67, 0.08) !important;
+}
+
+.quick-actions-card h3 {
+  color: #102A43 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  margin-bottom: 18px !important;
+}
+
+.quick-actions-grid button {
+  background: linear-gradient(135deg, #102A43, #244765) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #D4A84F !important;
+  font-weight: 700 !important;
+  transition: all 0.25s ease !important;
+}
+
+.quick-actions-grid button:hover {
+  background: linear-gradient(135deg, #087E8B, #0B6570) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 7px 16px rgba(16, 42, 67, 0.18) !important;
+}
+
+.quick-actions-grid button svg {
+  color: #D4A84F !important;
+}
+/* SANVI PREMIUM DATE FILTER */
+
+.dashboard-filter-card {
+  border-top: 4px solid #D4A84F !important;
+  border-radius: 15px !important;
+  padding: 22px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 5px 18px rgba(16, 42, 67, 0.08) !important;
+}
+
+.dashboard-filter-card select {
+  border: 1px solid #D4A84F !important;
+  color: #102A43 !important;
+  font-weight: 700 !important;
+  border-radius: 9px !important;
+  min-height: 45px !important;
+}
+
+.dashboard-filter-card select:focus {
+  outline: 2px solid #087E8B !important;
+}
+/* SANVI PREMIUM WELCOME BANNER */
+
+.dashboard-welcome-banner {
+  border: 2px solid #D4A84F !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 24px rgba(16, 42, 67, 0.16) !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+/* SANVI PREMIUM CHART DESIGN */
+
+.chart-card {
+  border-top: 4px solid #D4A84F !important;
+  border-radius: 15px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 6px 20px rgba(16, 42, 67, 0.09) !important;
+  padding: 24px !important;
+}
+
+.chart-card h3 {
+  color: #102A43 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+}
+
+.chart-card p {
+  color: #718096 !important;
+}
+/* SANVI PREMIUM DASHBOARD TABLES */
+
+.pending-followup-card table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  overflow: hidden !important;
+  border-radius: 10px !important;
+}
+
+.pending-followup-card th {
+  background: #102A43 !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  padding: 14px !important;
+}
+
+.pending-followup-card td {
+  padding: 13px !important;
+  color: #334E68 !important;
+  border-bottom: 1px solid #E1EAF0 !important;
+}
+
+.pending-followup-card tr:hover td {
+  background: #F2F8FB !important;
+}
+/* SANVI DASHBOARD SECTION SPACING */
+
+.dashboard-content > section,
+.dashboard-content > .content-card {
+  margin-bottom: 24px !important;
+}
+
+.dashboard-content h2,
+.dashboard-content h3 {
+  letter-spacing: 0.2px !important;
+}
+
+.dashboard-content .content-card {
+  box-sizing: border-box !important;
+}
+/* SANVI DASHBOARD MOBILE RESPONSIVE */
+
+@media (max-width: 768px) {
+  .dashboard-content {
+    padding: 14px !important;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-welcome-banner {
+    min-height: 180px !important;
+    background-size: cover !important;
+    background-position: center !important;
+  }
+
+  .chart-card,
+  .content-card {
+    padding: 15px !important;
+  }
+}
