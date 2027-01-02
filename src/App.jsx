@@ -74,6 +74,7 @@ UserRound,
 ChevronDown,
 Award,
 Trophy,
+Home,
 } from 'lucide-react'
 
 const emptyCustomer = {
@@ -2008,12 +2009,20 @@ const handleExportExcel = () => {
       <aside className="sidebar">
 
         <div className="brand">
-          <ShieldCheck size={32} />
-          <div>
-            <b>Sanvi Insurance</b>
-            <small>Consultancy</small>
-          </div>
-        </div>
+  <img
+    src="/Sanvi_Sidebar_Logo.png"
+    alt="Sanvi Logo"
+    className="sidebar-brand-logo"
+  />
+  <div className="brand-text">
+    <b>Sanvi</b>
+    <small>Insurance Consultancy</small>
+    <span>
+  Secure Tomorrow...<br />
+  Together...
+</span>
+  </div>
+</div>
 
         <nav className="nav-menu">
 
@@ -2021,7 +2030,7 @@ const handleExportExcel = () => {
             className={activeView === 'dashboard' ? 'active' : ''}
             onClick={() => setActiveView('dashboard')}
           >
-            <LayoutDashboard size={18} />
+            <Home size={18} />
             Dashboard
           </button>
 
@@ -2029,7 +2038,7 @@ const handleExportExcel = () => {
             className={activeView === 'customers' ? 'active' : ''}
             onClick={() => setActiveView('customers')}
           >
-            <UserPlus size={18} />
+            <Users size={18} />
             Customers
           </button>
 
@@ -2037,8 +2046,7 @@ const handleExportExcel = () => {
             className={activeView === 'policies' ? 'active' : ''}
             onClick={() => setActiveView('policies')}
           >
-            <ShieldPlus size={18} />
-            Policies
+            <ShieldPlus size={18} /> Policies
           </button>
                     <button
             className={activeView === 'payments' ? 'active' : ''}
@@ -2085,14 +2093,11 @@ const handleExportExcel = () => {
         </nav>
 
         <div className="sidebar-bottom">
-          <p>{user.email}</p>
-          <small>{role.toUpperCase()}</small>
-
-          <button onClick={handleLogout}>
-            <LogOut size={17} />
-            Logout
-          </button>
-        </div>
+  <button onClick={handleLogout}>
+    <LogOut size={17} />
+    Logout
+  </button>
+</div>
 
       </aside>
 
@@ -2886,25 +2891,16 @@ const handleExportExcel = () => {
   )}
 
 </div>
-      {/* BUSINESS PROMOTION BANNER */}
-      <div className="dashboard-business-banner">
-        <div className="business-banner-icon">
-          <ShieldCheck size={38} />
-        </div>
+    {/* BUSINESS PROMOTION BANNER */}
+<div className="dashboard-business-banner">
+  <img
+    src="/Sanvi_Banner_Exact_Mockup_Full.png"
+    alt="Grow Your Business with Sanvi Insurance Consultancy"
+  />
+</div>
+</div>
 
-        <h3>Grow Your Business</h3>
-        <h2>with Sanvi Insurance Consultancy</h2>
-        <p>
-          Secure Tomorrow. Build Trust. Protect Every Family.
-        </p>
-
-        <button
-          onClick={() => setActiveView('customers')}
-        >
-          Manage Customers
-        </button>
-      </div>
-    </div>
+{/* EXTRA FEATURES - KEEP EXISTING FUNCTIONALITY */}
 
     {/* EXTRA FEATURES - KEEP EXISTING FUNCTIONALITY */}
     <details className="dashboard-extra-details">
