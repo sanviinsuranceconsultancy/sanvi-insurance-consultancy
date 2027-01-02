@@ -4735,9 +4735,9 @@ function Stat({ icon, label, value, onClick }) {
     <div className="stat-card">
       <div className="stat-icon">{icon}</div>
 
-      <div>
+      <div className="stat-card-content">
         <p>{label}</p>
-        <strong>{value}</strong>
+        <strong className="stat-card-value">{value}</strong>
       </div>
 
       {onClick && (
