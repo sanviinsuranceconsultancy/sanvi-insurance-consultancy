@@ -7173,3 +7173,29 @@ max-width: 100%;
   white-space: nowrap !important;
   font-size: 13px !important;
 }
+/* PAYMENT HISTORY - MOBILE RECEIPT VISIBILITY */
+
+.payment-history-table {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.payment-history-table table {
+  min-width: 850px !important;
+  width: 850px !important;
+  display: table !important;
+  white-space: nowrap !important;
+  table-layout: auto !important;
+}
+
+.payment-history-table th,
+.payment-history-table td {
+  white-space: nowrap !important;
+}
+
+.payment-history-table button {
+  white-space: nowrap !important;
+}

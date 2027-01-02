@@ -3323,7 +3323,7 @@ const handleExportExcel = () => {
   />
 
 </div>
-
+<div className="payment-history-table"></div>
 <table>
   <thead>
     <tr>
@@ -3386,7 +3386,9 @@ const handleExportExcel = () => {
         </tr>
       ))}
   </tbody>
+<div className="payment-history-table"></div>
 </table>
+
 
 </div>
 
