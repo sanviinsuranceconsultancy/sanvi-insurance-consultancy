@@ -1502,14 +1502,15 @@ const handleDeleteEmployee = async emp => {
     ),
     [policies]
   )
+  const [premiumGrowthPeriod, setPremiumGrowthPeriod] = useState(6)
   // PREMIUM GROWTH CHART DATA
   const premiumGrowthData = useMemo(() => {
     const today = new Date()
 
-    const months = Array.from({ length: 6 }, (_, index) => {
+    const months = Array.from({ length: premiumGrowthPeriod }, (_, index) => {
       const date = new Date(
         today.getFullYear(),
-        today.getMonth() - (5 - index),
+        today.getMonth() - (premiumGrowthPeriod - 1 - index),
         1
       )
 
@@ -1542,7 +1543,7 @@ const handleDeleteEmployee = async emp => {
       month: item.month,
       premium: item.premium
     }))
-  }, [policies])
+  }, [policies, premiumGrowthPeriod])
   // MONTHLY PERFORMANCE COMPARISON DATA
 const monthlyPerformanceData = useMemo(() => {
   const today = new Date()
@@ -2608,9 +2609,15 @@ const handleExportExcel = () => {
     </div>
   </div>
 
-  <span className="premium-chart-period">
-    Last 6 Months <span>⌄</span>
-  </span>
+  <select
+  className="premium-chart-period"
+  value={premiumGrowthPeriod}
+  onChange={e => setPremiumGrowthPeriod(Number(e.target.value))}
+>
+  <option value={3}>Last 3 Months</option>
+  <option value={6}>Last 6 Months</option>
+  <option value={12}>Last 12 Months</option>
+</select>
 </div>
           </div>
         </div>
@@ -2628,12 +2635,23 @@ const handleExportExcel = () => {
               tickLine={false}
             />
             <YAxis
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={value =>
-                '₹' + Number(value).toLocaleString('en-IN')
-              }
-            />
+  orientation="left"
+  width={65}
+  axisLine={false}
+  tickLine={false}
+  domain={[0, 'auto']}
+  tickCount={6}
+  interval={0}
+  tick={{
+    fill: '#102A43',
+    fontSize: 12,
+    fontWeight: 600
+  }}
+  tickFormatter={value =>
+    `${Math.round(value / 1000)}K`
+  }
+/>
+            
             <Tooltip
               formatter={value =>
                 '₹' + Number(value).toLocaleString('en-IN')
@@ -2647,19 +2665,15 @@ const handleExportExcel = () => {
   fill="#8EC5FF"
   fillOpacity={0.35}
   dot={{ r: 5, fill: '#2878D0', stroke: '#FFFFFF', strokeWidth: 2 }}
-  activeDot={{ r: 8, fill: '#087E8B' }}
 >
   <LabelList
     dataKey="premium"
     position="top"
-    formatter={value =>
-      Number(value) >= 1000
-        ? `${Math.round(Number(value) / 1000)}K`
-        : Number(value) > 0
-          ? Number(value).toLocaleString('en-IN')
-          : ''
-    }
-  />
+    formatter={value => `${Math.round(Number(value) / 1000)}K`}
+    fill="#102A43"
+    fontSize={12}
+    fontWeight={700}
+    />
 </Area>
           </AreaChart>
         </ResponsiveContainer>
