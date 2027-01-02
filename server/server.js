@@ -533,6 +533,76 @@ app.patch('/api/employees/:uid/password', verifyOwner, async (req, res) => {
     })
   }
 })
+// EDIT EMPLOYEE DETAILS API
+app.patch('/api/employees/:uid', verifyOwner, async (req, res) => {
+  try {
+    const { uid } = req.params
+    const { name, mobile } = req.body
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({
+        error: 'Employee name is required'
+      })
+    }
+
+    const employeeRef = db.collection('users').doc(uid)
+    const employeeDoc = await employeeRef.get()
+
+    if (!employeeDoc.exists || employeeDoc.data().role !== 'employee') {
+      return res.status(404).json({
+        error: 'Employee not found'
+      })
+    }
+
+    await employeeRef.update({
+      name: name.trim(),
+      mobile: mobile || ''
+    })
+
+    res.json({
+      success: true,
+      message: 'Employee details updated successfully'
+    })
+
+  } catch (error) {
+    console.error('Employee edit error:', error)
+
+    res.status(500).json({
+      error: 'Unable to update employee details'
+    })
+  }
+})
+
+// DELETE EMPLOYEE API
+app.delete('/api/employees/:uid', verifyOwner, async (req, res) => {
+  try {
+    const { uid } = req.params
+
+    const employeeRef = db.collection('users').doc(uid)
+    const employeeDoc = await employeeRef.get()
+
+    if (!employeeDoc.exists || employeeDoc.data().role !== 'employee') {
+      return res.status(404).json({
+        error: 'Employee not found'
+      })
+    }
+
+    await auth.deleteUser(uid)
+    await employeeRef.delete()
+
+    res.json({
+      success: true,
+      message: 'Employee deleted successfully'
+    })
+
+  } catch (error) {
+    console.error('Employee delete error:', error)
+
+    res.status(500).json({
+      error: error.message || 'Unable to delete employee'
+    })
+  }
+})
 // BACKEND HEALTH CHECK
 app.get('/health', (req, res) => {
   res.json({
