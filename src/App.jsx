@@ -59,6 +59,7 @@ import {
   Search,
   Pencil,
   Trash2,
+  ArrowLeft,
   IndianRupee,
   Handshake,
   CheckCircle,
@@ -104,6 +105,12 @@ const emptyEmployee = {
 
 export default function App() {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [editingEmployee, setEditingEmployee] = useState(null);
+
+const [editEmployeeForm, setEditEmployeeForm] = useState({
+  name: '',
+  mobile: ''
+});
   const [profileData, setProfileData] = useState({});
  const [companyData, setCompanyData] = useState({
   name: 'Sanvi Insurance Consultancy',
@@ -1374,6 +1381,106 @@ const handleEmployeePassword = async (emp, mode) => {
     } else {
       alert('Employee password changed successfully!')
     }
+
+  } catch (err) {
+    alert(err.message)
+  }
+}
+// EDIT EMPLOYEE DETAILS
+const handleEditEmployee = emp => {
+  setEditingEmployee(emp.uid);
+
+  setEditEmployeeForm({
+    name: emp.name || '',
+    mobile: emp.mobile || ''
+  });
+};
+
+    // SAVE EDITED EMPLOYEE DETAILS
+const handleSaveEmployeeEdit = async emp => {
+  try {
+    const name = editEmployeeForm.name.trim();
+    const mobile = editEmployeeForm.mobile.trim();
+
+    if (!name) {
+      alert('Employee name is required');
+      return;
+    }
+
+    const currentUser = auth.currentUser;
+    if (!currentUser) throw new Error('Please login again');
+
+    const token = await currentUser.getIdToken();
+
+    const response = await fetch(
+      `https://sanvi-insurance-consultancy.onrender.com/api/employees/${emp.uid}`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ name, mobile })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Employee update failed');
+    }
+
+    setEmployees(prev =>
+      prev.map(item =>
+        item.uid === emp.uid
+          ? { ...item, name, mobile }
+          : item
+      )
+    );
+
+    setEditingEmployee(null);
+    alert('Employee details updated successfully!');
+
+  } catch (err) {
+    alert(err.message);
+  }
+};
+
+// DELETE EMPLOYEE
+const handleDeleteEmployee = async emp => {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${emp.name}?\n\nTheir old customer, policy and payment records will be preserved.`
+  )
+
+  if (!confirmed) return
+
+  try {
+    const currentUser = auth.currentUser
+    if (!currentUser) throw new Error('Please login again')
+
+    const token = await currentUser.getIdToken()
+
+    const response = await fetch(
+      `https://sanvi-insurance-consultancy.onrender.com/api/employees/${emp.uid}`,
+      {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    )
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Employee delete failed')
+    }
+
+    setEmployees(prev =>
+      prev.filter(item => item.uid !== emp.uid)
+    )
+
+    alert('Employee deleted successfully!')
 
   } catch (err) {
     alert(err.message)
@@ -4387,6 +4494,14 @@ const handleExportExcel = () => {
                 <h2>Employee Management</h2>
                 <p>Maximum 10 employees allowed</p>
               </div>
+              <button
+  type="button"
+  className="employee-back-btn"
+  onClick={() => setActiveView('dashboard')}
+>
+  <ArrowLeft size={17} />
+  Back to Dashboard
+</button>
 
               <button
                 className="primary"
@@ -4465,7 +4580,74 @@ const handleExportExcel = () => {
 
                   <h3>{emp.name || 'Employee'}</h3>
                   <p>Email: {emp.email}</p>
+                  <div className="employee-action-buttons">
+
+  <button
+    type="button"
+    className="employee-edit-btn"
+    onClick={() => handleEditEmployee(emp)}
+  >
+    <Pencil size={16} />
+    Edit Employee
+  </button>
+
+  <button
+    type="button"
+    className="employee-delete-btn"
+    onClick={() => handleDeleteEmployee(emp)}
+  >
+    <Trash2 size={16} />
+    Delete Employee
+  </button>
+
+</div>
                   <p>Mobile: {emp.mobile || '-'}</p>
+                  {editingEmployee === emp.uid && (
+  <div className="employee-edit-form">
+    <h4>Edit Employee Details</h4>
+
+    <Field
+      label="Employee Name"
+      value={editEmployeeForm.name}
+      onChange={v =>
+        setEditEmployeeForm(prev => ({
+          ...prev,
+          name: v
+        }))
+      }
+      required
+    />
+
+    <Field
+      label="Mobile Number"
+      value={editEmployeeForm.mobile}
+      onChange={v =>
+        setEditEmployeeForm(prev => ({
+          ...prev,
+          mobile: v
+        }))
+      }
+    />
+
+    <div className="employee-action-buttons">
+      <button
+        type="button"
+        className="employee-edit-btn"
+        onClick={() => handleSaveEmployeeEdit(emp)}
+      >
+        Save Changes
+      </button>
+
+      <button
+        type="button"
+        className="employee-delete-btn"
+        onClick={() => setEditingEmployee(null)}
+      >
+        Cancel
+      </button>
+    </div>
+  </div>
+)}
 
                   <p>
                     Status: {emp.active ? 'Active' : 'Inactive'}
