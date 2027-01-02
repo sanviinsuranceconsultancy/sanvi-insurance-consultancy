@@ -2596,16 +2596,13 @@ const handleExportExcel = () => {
 
       {/* PREMIUM GROWTH */}
       <div className="content-card chart-card dashboard-premium-card">
-        <div className="dashboard-card-heading">
-          <div>
-            <h3>Premium Growth</h3>
-            <p>Last 6 Months Performance</p>
+        
             <div className="premium-chart-heading">
   <div className="premium-chart-title">
     <BarChart3 size={22} />
     <div>
       <h3>Premium Growth</h3>
-      <p>Last 6 Months Premium Performance</p>
+      
     </div>
   </div>
 
@@ -2619,8 +2616,7 @@ const handleExportExcel = () => {
   <option value={12}>Last 12 Months</option>
 </select>
 </div>
-          </div>
-        </div>
+          
 
         <ResponsiveContainer width="100%" height={255}>
           <AreaChart data={premiumGrowthData}>
