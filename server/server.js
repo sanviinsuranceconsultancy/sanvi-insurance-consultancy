@@ -112,6 +112,7 @@ const corsOptions = {
     'http://127.0.0.1:5174',
     'http://localhost:5173',
     'http://127.0.0.1:5173',
+    'http://192.168.1.9:5173',
     'https://sanvi-insurance-consultancy.vercel.app'
   ],
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
